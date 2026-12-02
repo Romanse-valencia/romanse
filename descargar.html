@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Descargar App</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 40px 20px; background: #f9f9f9; color: #222; }
+    .caja { background: white; padding: 30px; border-radius: 16px; max-width: 400px; margin: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .btn { display: inline-block; background: #000; color: #fff; padding: 15px 25px; text-decoration: none; border-radius: 10px; font-weight: bold; margin-top: 15px; }
+    .pasos { text-align: left; background: #f1f1f1; padding: 15px; border-radius: 10px; margin-top: 20px; font-size: 15px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<div class="caja" id="contenido">
+  <h2>Preparando tu descarga...</h2>
+</div>
+
+<script>
+  const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+  const esApple = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+  const esAndroid = /android/i.test(userAgent);
+  const caja = document.getElementById('contenido');
+
+  if (esAndroid) {
+    // Inicia descarga directa del APK en Android
+    window.location.href = "app.apk";
+    caja.innerHTML = `
+      <h2>📲 Descargando App para Android...</h2>
+      <p>Si la descarga no empieza sola, pulsa el botón:</p>
+      <a href="app.apk" class="btn">Descargar App (.apk)</a>
+    `;
+  } else if (esApple) {
+    // Muestra instrucciones visuales para iPhone/iPad
+    caja.innerHTML = `
+      <h2>🍏 Instalar App en iPhone</h2>
+      <p>Apple requiere añadir la app directamente desde Safari:</p>
+      <div class="pasos">
+        1. Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba ⬆️ en la barra inferior).<br><br>
+        2. Baja y pulsa en <b>"Añadir a pantalla de inicio"</b> ➕.<br><br>
+        3. Pulsa <b>Añadir</b> arriba a la derecha.
+      </div>
+      <a href="index.html" class="btn">Abrir Carta / Pedidos</a>
+    `;
+  } else {
+    // Si entran desde ordenador
+    window.location.href = "index.html";
+  }
+</script>
+
+</body>
+</html>
