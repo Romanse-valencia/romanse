@@ -609,8 +609,6 @@ document.querySelector(".acts").addEventListener("click", function(e) {
 
   fetch(URL_WEBHOOK_ROMANSE, {
     method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       id_ticket: "WEB-" + Date.now().toString().slice(-6),
       canal: "Web Propia",
