@@ -581,7 +581,7 @@ document.querySelector(".lang").addEventListener("click",function(e){var bt=e.ta
 var saved;try{saved=localStorage.getItem("romanse-lang")}catch(e){}
 
 show("Todos");upd();if(saved&&saved!=="es"&&LI[saved]!==undefined)setLang(saved);
-/* === CONEXIÓN UNIVERSAL WEB -> COCINA Y GESTIÓN ROMANSE === */
+/* === CONEXIÓN UNIVERSAL WEB + CÓDIGO RECOGIDA -> COCINA ROMANSE === */
 var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbxGGAVWGOrXk2G5ccjlqrimiuY4A8_N19X6za9JKjIqvGNsULTxePM0JT_rSug8ZzkJ/exec";
 
 document.addEventListener("click", function(e) {
@@ -596,6 +596,19 @@ document.addEventListener("click", function(e) {
     textoPedido = decodeURIComponent(btn.href.split("body=")[1].split("&")[0]);
   }
   if (!textoPedido || textoPedido.indexOf("Encuesta") !== -1) return;
+
+  // Generar código corto de recogida idéntico para cliente y cocina (ej. ROM-482)
+  var codigoRecogida = "ROM-" + Math.floor(100 + Math.random() * 900);
+
+  // Añadir el código al mensaje de WhatsApp / Email del cliente si aún no lo lleva
+  if (textoPedido.indexOf("ROM-") === -1) {
+    var nuevoTexto = "Nº Pedido: " + codigoRecogida + "\n" + textoPedido;
+    if (btn.href.indexOf("text=") !== -1) {
+      btn.href = btn.href.split("text=")[0] + "text=" + encodeURIComponent(nuevoTexto);
+    } else if (btn.href.indexOf("body=") !== -1) {
+      btn.href = btn.href.split("body=")[0] + "body=" + encodeURIComponent(nuevoTexto);
+    }
+  }
 
   var lineas = textoPedido.split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
   var items = [];
@@ -619,7 +632,7 @@ document.addEventListener("click", function(e) {
   fetch(URL_WEBHOOK_ROMANSE, {
     method: "POST",
     body: JSON.stringify({
-      id_ticket: "WEB-" + Date.now().toString().slice(-6),
+      id_ticket: codigoRecogida,
       canal: "Web Propia",
       total: totalEuros,
       notas: notas.join(" | "),
