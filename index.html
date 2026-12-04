@@ -581,6 +581,45 @@ document.querySelector(".lang").addEventListener("click",function(e){var bt=e.ta
 var saved;try{saved=localStorage.getItem("romanse-lang")}catch(e){}
 
 show("Todos");upd();if(saved&&saved!=="es"&&LI[saved]!==undefined)setLang(saved);
+/* === CONEXIÓN AUTOMÁTICA CON COCINA Y GESTIÓN ROMANSE === */
+var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbxGGAVWGOrXk2G5ccjlqrimiuY4A8_N19X6za9JKjIqvGNsULTxePM0JT_rSug8ZzkJ/exec";
+
+document.querySelector(".acts").addEventListener("click", function(e) {
+  var btn = e.target.closest("a.btn");
+  if (!btn || btn.getAttribute("aria-disabled") === "true") return;
+
+  var items = [];
+  var totalEuros = 0;
+  for (var i = 0; i < D.length; i++) {
+    if (Q[i] > 0) {
+      var precioUnit = parseFloat(String(D[i][3]).replace(",", ".")) || 0;
+      totalEuros += precioUnit * Q[i];
+      items.push({
+        nombre: D[i][0] + " " + D[i][1].charAt(0).toLowerCase() + D[i][1].slice(1),
+        cantidad: Q[i],
+        vapor: "No"
+      });
+    }
+  }
+  if (items.length === 0) return;
+
+  var hora = (document.getElementById("hr") && document.getElementById("hr").value) || "";
+  var dir = (document.getElementById("ad") && document.getElementById("ad").value) || "";
+  var notas = (hora ? "Hora: " + hora + " | " : "") + (dir ? "Dir: " + dir : "");
+
+  fetch(URL_WEBHOOK_ROMANSE, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id_ticket: "WEB-" + Date.now().toString().slice(-6),
+      canal: "Web Propia",
+      total: Number(totalEuros.toFixed(2)),
+      notas: notas,
+      items: items
+    })
+  });
+});
 
 </script>
 </body>
