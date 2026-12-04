@@ -1,10 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon.png">
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Romanse · Cocina casera para llevar en Valencia</title>
@@ -354,7 +350,7 @@ return '<div class="line"><b>'+ttl(k)+'</b><span class="lp">'+(p!==null?eur(p*Q[
 var vap=document.getElementById("vap").value==="1",dlv=document.getElementById("dlv").value==="env";
 document.getElementById("adL").hidden=!dlv;document.getElementById("hrL").hidden=dlv;document.getElementById("dlNote").hidden=!dlv;
 document.getElementById("tot").innerHTML=(vap&&ids.length?'<div class="line"><b>'+tr("Suplemento packaging de vapor")+'</b><span>+1,00 €</span></div>':"")+(dlv&&ids.length?'<div class="line"><b>'+tr("Gastos de envío")+'</b><span>'+tr("a confirmar")+'</span></div>':"")+((all&&ids.length)?'<div class="tot"><span>'+tr(dlv?"Total (sin gastos de envío)":"Total")+'</span><span>'+eur(sum+(vap?1:0))+'</span></div>':"");
-var msg="Hola, quiero hacer un pedido en Romanse:\n"+ids.map(function(k){return Q[k]+" x "+D[k][0]}).join("\n")+(vap&&ids.length?"\nSuplemento packaging de vapor: +1,00 €":"")+((all&&ids.length)?"\nTotal"+(dlv?" (sin gastos de envío)":"")+": "+eur(sum+(vap?1:0)):"")+"\nCubiertos: "+(document.getElementById("cut").value==="con"?"con cubiertos":"sin cubiertos")+"\nPackaging de vapor: "+(vap?"sí (+1 €)":"no")+"\nEntrega: "+(dlv?"envío a domicilio (Glovo), dirección: "+document.getElementById("ad").value+" — gastos de envío por confirmar":"recogida en el local")+"\nNombre: "+document.getElementById("nm").value+(dlv?"":"\nHora de recogida: "+document.getElementById("hr").value)+(document.getElementById("cm").value?"\nComentarios: "+document.getElementById("cm").value:"");
+var msg="Pedido Romanse (web):\n"+ids.map(function(k){return Q[k]+" x "+D[k][0]}).join("\n")+(vap&&ids.length?"\nSuplemento packaging de vapor: +1,00 €":"")+((all&&ids.length)?"\nTotal: "+eur(sum+(vap?1:0))+(dlv?" (sin gastos de envío)":""):"")+"\nCubiertos: "+(document.getElementById("cut").value==="con"?"con cubiertos":"sin cubiertos")+(vap?"\nPackaging de vapor: sí (+1 €)":"")+"\nEntrega: "+(dlv?"envío a domicilio (Glovo), dirección: "+document.getElementById("ad").value+" — gastos de envío por confirmar":"recogida en el local")+"\nNombre: "+document.getElementById("nm").value+(dlv?"":"\nHora de recogida: "+document.getElementById("hr").value)+(document.getElementById("cm").value?"\nComentarios: "+document.getElementById("cm").value:"");
 var wa=document.getElementById("wa"),ml=document.getElementById("ml"),ok=ids.length>0;
 if(CFG.phone&&ok)wa.href="https://wa.me/"+CFG.phone+"?text="+encodeURIComponent(msg);else wa.removeAttribute("href");
 if(CFG.email&&ok)ml.href="mailto:"+CFG.email+"?subject="+encodeURIComponent("Pedido Romanse")+"&body="+encodeURIComponent(msg);else ml.removeAttribute("href");
@@ -581,8 +577,9 @@ document.querySelector(".lang").addEventListener("click",function(e){var bt=e.ta
 var saved;try{saved=localStorage.getItem("romanse-lang")}catch(e){}
 
 show("Todos");upd();if(saved&&saved!=="es"&&LI[saved]!==undefined)setLang(saved);
+
 /* === CONEXIÓN UNIVERSAL WEB + CÓDIGO RECOGIDA -> COCINA ROMANSE === */
-var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbxGGAVWGOrXk2G5ccjlqrimiuY4A8_N19X6za9JKjIqvGNsULTxePM0JT_rSug8ZzkJ/exec";
+var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbxGGAVWGO-9b2O3ccjIq-imixY440_53X6a29Xjlcw9MhATmd98JT_-5xg8Zzk7/exec";
 
 document.addEventListener("click", function(e) {
   var btn = e.target.closest("a");
@@ -640,7 +637,6 @@ document.addEventListener("click", function(e) {
     })
   });
 });
-
 </script>
 </body>
 </html>
