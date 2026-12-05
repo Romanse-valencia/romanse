@@ -645,65 +645,63 @@ bevRender();
 var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbxGGAVWGO-9b2O3ccjIq-imixY440_53X6a29Xjlcw9MhATmd98JT_-5xg8Zzk7/exec";
 
 document.addEventListener("click", function(e) {
-  var btn = e.target.closest("a");
-  if (!btn || !btn.href) return;
-  if (btn.href.indexOf("wa.me") === -1 && btn.href.indexOf("mailto:") === -1) return;
+  var btn = e.target.closest("a, button");
+  if (!btn) return;
+  var href = btn.getAttribute("href") || "";
+  if (href.indexOf("wa.me") === -1 && href.indexOf("mailto:") === -1) return;
+  if (btn.id === "svWa" || btn.id === "svMl") return;
 
-  var textoPedido = "";
-  if (btn.href.indexOf("text=") !== -1) {
-    textoPedido = decodeURIComponent(btn.href.split("text=")[1].split("&")[0]);
-  } else if (btn.href.indexOf("body=") !== -1) {
-    textoPedido = decodeURIComponent(btn.href.split("body=")[1].split("&")[0]);
-  }
-  if (!textoPedido || textoPedido.indexOf("Encuesta") !== -1) return;
-
-  // Generar código corto de recogida idéntico para cliente y cocina (ej. ROM-482)
-  var codigoRecogida = "ROM-" + Math.floor(100 + Math.random() * 900);
-
-  // Añadir el código al mensaje de WhatsApp / Email del cliente si aún no lo lleva
-  if (textoPedido.indexOf("ROM-") === -1) {
-    var nuevoTexto = "Nº Pedido: " + codigoRecogida + "\n" + textoPedido;
-    if (btn.href.indexOf("text=") !== -1) {
-      btn.href = btn.href.split("text=")[0] + "text=" + encodeURIComponent(nuevoTexto);
-    } else if (btn.href.indexOf("body=") !== -1) {
-      btn.href = btn.href.split("body=")[0] + "body=" + encodeURIComponent(nuevoTexto);
-    }
-  }
-
-  var lineas = textoPedido.split("\n").map(function(l) { return l.trim(); }).filter(Boolean);
   var items = [];
   var totalEuros = 0;
-  var notas = [];
+  var packVapor = document.getElementById("vapor") && document.getElementById("vapor").checked ? "Sí" : "No";
 
-  lineas.forEach(function(l) {
-    var mItem = l.match(/^(\d+)\s*[x×]\s*(.+?)(?:\s*\(([\d,.]+)\s*€\))?$/i);
-    var mTot = l.match(/Total[:\s]*([\d,.]+)\s*€/i);
-    if (mItem) {
-      items.push({ nombre: mItem[2].trim(), cantidad: parseInt(mItem[1], 10) || 1, vapor: textoPedido.indexOf("vapor") !== -1 ? "Sí" : "No" });
-    } else if (mTot) {
-      totalEuros = parseFloat(mTot[1].replace(",", ".")) || 0;
-    } else if (l.indexOf("Pedido") === -1) {
-      notas.push(l);
-    }
-  });
+  if (typeof Q !== "undefined" && typeof D !== "undefined") {
+    Object.keys(Q).forEach(function(k) {
+      var qty = Number(Q[k]) || 0;
+      var prod = D[Number(k)];
+      if (qty > 0 && prod) {
+        var nombre = prod[0];
+        var precio = Number(prod[3]) || 0;
+        totalEuros += precio * qty;
+        items.push({
+          nombre: nombre,
+          cantidad: qty,
+          vapor: prod[2] === "Bebidas" ? "No" : packVapor
+        });
+      }
+    });
+  }
 
-  if (items.length === 0) items.push({ nombre: lineas.slice(0, 3).join(" | "), cantidad: 1, vapor: textoPedido.indexOf("vapor") !== -1 ? "Sí" : "No" });
+  if (items.length === 0) return;
+  if (packVapor === "Sí") totalEuros += 1;
 
- 
-fetch(URL_WEBHOOK_ROMANSE, {
-  method: "POST",
-  mode: "no-cors",
-  keepalive: true,
+  var codigoRecogida = "ROM-" + Math.floor(100 + Math.random() * 900);
+  var dir = document.getElementById("ad") ? document.getElementById("ad").value.trim() : "";
+  var hora = document.getElementById("hr") ? document.getElementById("hr").value.trim() : "";
+  var notas = [dir, hora].filter(Boolean).join(" | ");
 
+  if (href.indexOf("text=") !== -1 && href.indexOf("ROM-") === -1) {
+    var partesWa = href.split("text=");
+    btn.setAttribute("href", partesWa[0] + "text=" + encodeURIComponent("Nº Pedido: " + codigoRecogida + "\n") + partesWa[1]);
+  } else if (href.indexOf("body=") !== -1 && href.indexOf("ROM-") === -1) {
+    var partesMl = href.split("body=");
+    btn.setAttribute("href", partesMl[0] + "body=" + encodeURIComponent("Nº Pedido: " + codigoRecogida + "\n") + partesMl[1]);
+  }
+
+  fetch(URL_WEBHOOK_ROMANSE, {
+    method: "POST",
+    mode: "no-cors",
+    keepalive: true,
     body: JSON.stringify({
       id_ticket: codigoRecogida,
       canal: "Web Propia",
-      total: totalEuros,
-      notas: notas.join(" | "),
+      total: Number(totalEuros.toFixed(2)),
+      notas: notas,
       items: items
     })
   });
-});
+}, true);
+
 </script>
 </body>
 </html>
