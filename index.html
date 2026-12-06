@@ -688,15 +688,19 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
           '</div>' +
           '<span style="font-weight:700;font-size:12px;">Tarjeta</span>' +
         '</button>' +
-        '<button type="button" data-pay="Apple Pay" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
+                '<button type="button" data-pay="Apple Pay" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
           '<div style="display:flex;align-items:center;height:18px;">' +
-            '<span style="font-weight:700;font-size:11px;background:#000000;color:#ffffff;padding:1px 7px;border-radius:5px;">Apple Pay</span>' +
+            '<span style="display:inline-flex;align-items:center;gap:3px;background:#000000;color:#ffffff;padding:2px 8px;border-radius:5px;font-weight:600;font-size:11px;letter-spacing:-.01em;">' +
+              '<svg width="11" height="13" viewBox="0 0 170 170" fill="currentColor"><path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.81-11.77-14.34-5.14-7.95-9.36-17.16-12.66-27.62-3.3-10.46-4.95-20.47-4.95-30.03 0-11.35 2.84-20.89 8.52-28.62 5.68-7.73 12.83-11.73 21.45-12.01 4.47 0 9.65 1.38 15.55 4.13 5.89 2.75 9.68 4.17 11.37 4.25 1.34 0 5.56-1.64 12.66-4.92 7.1-3.28 13.09-4.66 17.98-4.15 13.42 1.08 23.51 6.37 30.28 15.86-12 7.28-17.92 17.46-17.75 30.53.16 10.18 3.96 18.66 11.4 25.43 4.86 4.48 10.56 7.36 17.1 8.64-1.36 4.22-2.94 8.33-4.74 12.33zM119.22 31.01c0 7.98-2.92 15.44-8.76 22.37-7.03 8.21-15.53 12.95-24.76 12.2-.12-.97-.19-2-.19-3.08 0-7.66 3.34-15.86 9.27-22.58 2.96-3.4 6.72-6.23 11.28-8.49 4.55-2.25 8.86-3.5 12.92-3.74.16 1.12.24 2.23.24 3.32z"/></svg>' +
+              'Pay</span>' +
           '</div>' +
           '<span style="font-weight:700;font-size:12px;">Apple Pay</span>' +
         '</button>' +
         '<button type="button" data-pay="Google Pay" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
           '<div style="display:flex;align-items:center;height:18px;">' +
-            '<span style="font-weight:700;font-size:11px;background:#ffffff;color:#3c4043;border:1px solid #d5cec2;padding:1px 7px;border-radius:5px;">G Pay</span>' +
+            '<span style="display:inline-flex;align-items:center;gap:3px;background:#ffffff;color:#3c4043;border:1px solid #d5cec2;padding:2px 8px;border-radius:5px;font-weight:700;font-size:11px;">' +
+              '<svg width="12" height="12" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>' +
+              'Pay</span>' +
           '</div>' +
           '<span style="font-weight:700;font-size:12px;">Google Pay</span>' +
         '</button>' +
@@ -1126,8 +1130,14 @@ document.addEventListener("click", function(e) {
     }
   });
 var f1=document.querySelector('footer:not(#romanse-legal-footer)'),f2=document.getElementById('romanse-legal-footer');if(f1&&f2){var cs=getComputedStyle(f1),p1=f1.querySelector('div,p,span');var cTxt=p1?getComputedStyle(p1).color:cs.color;f2.style.backgroundColor=cs.backgroundColor;f2.style.borderTop='none';f2.querySelectorAll('div,summary,p,strong,a').forEach(function(el){el.style.color=cTxt;});}
-
-})();
+setInterval(function(){
+    var cw = document.getElementById('romanse-chat-wrap');
+    if(!cw) return;
+    var hayPedido = typeof Q !== 'undefined' && Object.keys(Q).some(function(k){ return Number(Q[k]) > 0; });
+    cw.style.transition = 'bottom .25s ease, opacity .2s ease';
+    cw.style.bottom = hayPedido ? '86px' : '22px';
+  }, 300);
+})();  
 
 </script>
 </body>
