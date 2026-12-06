@@ -242,6 +242,14 @@ details.bev summary{padding:12px 14px;cursor:pointer;font-weight:500}
 .card .blk{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:16px;text-align:center;background:rgba(33,28,22,.66);color:#fff;font-size:.9rem;line-height:1.35;pointer-events:none}
 .card .ph .tag{z-index:4}
 </style>
+<script>
+  (function() {
+    var lang = localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es';
+    if (lang !== 'es') {
+      document.documentElement.style.visibility = 'hidden';
+    }
+  })();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="113 67 2089 1290"><path fill="currentColor" fill-rule="evenodd" d="M1852 889Q1841 892 1834 900Q1827 909 1825 919Q1823 929 1823 1042Q1823 1154 1824 1161Q1825 1168 1829 1176Q1833 1185 1843 1192Q1853 1198 1890 1199Q1926 1200 1948 1206Q1971 1213 1986 1220Q2001 1228 2040 1255Q2079 1282 2104 1297Q2129 1312 2149 1322Q2169 1331 2178 1331Q2186 1331 2189 1325Q2192 1319 2191 1300Q2190 1281 2186 1276Q2182 1270 2162 1260Q2142 1249 2094 1216Q2047 1184 2027 1172Q2007 1161 1983 1153Q1959 1145 1930 1143Q1902 1141 1896 1135Q1889 1129 1888 1109Q1886 1089 1890 1079Q1894 1069 1902 1066Q1909 1063 1945 1062Q1981 1061 1988 1056Q1994 1052 1997 1046Q2000 1040 2000 1032Q1999 1025 1992 1018Q1986 1010 1980 1008Q1973 1007 1945 1007Q1917 1007 1908 1004Q1898 1002 1894 997Q1889 992 1888 988Q1886 983 1886 976Q1886 968 1888 960Q1891 953 1900 948Q1908 943 1954 943Q2000 943 2007 942Q2014 940 2020 935Q2026 930 2028 924Q2031 918 2031 912Q2031 905 2029 901Q2027 897 2021 892Q2015 888 2009 887Q2003 886 1932 886Q1862 886 1852 889ZM1680 887Q1652 888 1638 895Q1623 902 1614 912Q1604 923 1597 941Q1590 959 1591 972Q1592 986 1600 1000Q1607 1015 1618 1026Q1630 1037 1640 1043Q1650 1049 1674 1058Q1698 1066 1711 1074Q1724 1082 1729 1089Q1734 1096 1734 1107Q1734 1118 1732 1122Q1729 1127 1720 1134Q1712 1140 1693 1140Q1674 1141 1667 1137Q1660 1133 1652 1126Q1645 1118 1642 1104Q1638 1091 1634 1086Q1631 1080 1624 1078Q1618 1075 1611 1075Q1604 1075 1598 1077Q1591 1079 1588 1082Q1584 1086 1582 1094Q1579 1101 1580 1110Q1580 1120 1584 1133Q1589 1146 1601 1160Q1613 1175 1632 1186Q1650 1196 1658 1198Q1666 1199 1697 1198Q1728 1197 1744 1189Q1761 1181 1774 1168Q1786 1154 1792 1138Q1798 1123 1797 1101Q1796 1079 1791 1068Q1786 1057 1774 1044Q1763 1032 1744 1021Q1724 1010 1700 1001Q1675 992 1668 986Q1660 979 1658 970Q1655 962 1657 958Q1659 954 1665 950Q1671 945 1687 945Q1703 945 1709 950Q1715 954 1721 966Q1727 979 1732 984Q1737 990 1746 993Q1755 996 1761 994Q1767 993 1772 988Q1778 982 1781 976Q1784 969 1784 962Q1784 956 1778 940Q1771 924 1763 915Q1755 906 1740 898Q1725 889 1716 888Q1707 886 1680 887ZM749 890Q743 893 740 900Q737 907 737 1040Q737 1172 740 1181Q743 1190 749 1194Q755 1198 764 1198Q772 1199 779 1196Q786 1194 790 1189Q794 1184 796 1177Q798 1170 798 1123Q798 1076 801 1070Q804 1064 807 1064Q810 1063 814 1066Q818 1070 834 1096Q849 1121 858 1126Q868 1131 878 1131Q887 1131 892 1129Q897 1127 916 1100Q936 1072 942 1068Q948 1065 950 1068Q953 1070 954 1080Q955 1089 955 1170Q955 1250 961 1268Q967 1286 974 1296Q980 1306 994 1318Q1008 1331 1018 1336Q1029 1342 1039 1344Q1049 1347 1080 1346Q1112 1344 1132 1332Q1151 1321 1156 1314Q1162 1307 1163 1300Q1164 1293 1161 1286Q1158 1280 1152 1274Q1146 1269 1136 1268Q1127 1266 1110 1276Q1093 1286 1078 1288Q1064 1289 1052 1283Q1039 1277 1034 1271Q1028 1265 1024 1257Q1020 1249 1019 1082Q1018 915 1016 906Q1013 898 1010 894Q1006 891 998 888Q991 886 982 886Q974 887 968 891Q961 895 928 957Q894 1019 888 1027Q881 1035 878 1036Q876 1036 868 1027Q859 1018 826 958Q792 897 787 893Q782 889 776 888Q770 886 762 886Q755 887 749 890ZM518 886Q504 888 489 894Q474 901 460 912Q446 922 434 936Q422 950 414 964Q405 979 399 1004Q393 1028 393 1043Q393 1058 398 1077Q402 1096 408 1110Q415 1124 424 1136Q433 1149 453 1166Q473 1182 488 1189Q502 1196 509 1198Q516 1199 552 1198Q589 1198 608 1190Q628 1181 637 1174Q646 1168 656 1158Q666 1149 677 1134Q688 1118 692 1109Q696 1100 701 1080Q706 1060 706 1043Q706 1026 699 1000Q692 974 685 962Q678 951 665 936Q652 921 640 912Q628 903 616 897Q603 891 593 888Q583 886 558 886Q533 885 518 886ZM514 952Q530 945 550 945Q571 945 586 953Q602 961 614 974Q627 987 634 1008Q642 1028 642 1043Q642 1058 634 1078Q627 1097 614 1111Q601 1125 585 1133Q569 1141 548 1140Q528 1140 512 1132Q496 1123 484 1109Q472 1095 464 1072Q457 1050 458 1036Q460 1021 467 1004Q474 986 486 972Q499 959 514 952ZM134 893Q128 898 126 904Q123 909 123 1040Q123 1172 126 1179Q128 1186 132 1190Q136 1195 148 1198Q159 1200 168 1196Q178 1193 182 1185Q185 1177 186 1156Q186 1135 188 1128Q190 1122 198 1115Q205 1108 216 1107Q228 1106 233 1108Q238 1109 243 1114Q248 1118 262 1142Q276 1166 294 1192Q313 1217 337 1242Q361 1268 384 1286Q408 1304 433 1318Q458 1331 477 1338Q496 1344 507 1346Q518 1347 572 1346Q627 1346 658 1337Q689 1328 704 1322Q719 1315 730 1307Q740 1299 742 1292Q745 1285 744 1279Q743 1273 738 1266Q734 1260 726 1256Q717 1252 708 1253Q700 1254 676 1265Q652 1276 632 1282Q612 1287 597 1288Q582 1290 554 1289Q525 1288 504 1282Q484 1275 470 1268Q456 1260 438 1247Q420 1234 404 1220Q389 1205 368 1179Q347 1153 334 1132Q320 1110 320 1100Q319 1089 333 1071Q347 1053 352 1040Q358 1028 360 1018Q361 1007 359 982Q357 958 346 940Q334 921 322 910Q310 900 293 893Q276 886 215 886Q154 885 147 886Q140 888 134 893ZM187 986Q188 951 194 948Q201 944 228 944Q256 944 264 947Q271 950 279 958Q287 965 291 974Q295 983 295 995Q295 1007 292 1016Q288 1024 278 1033Q269 1042 262 1044Q256 1047 234 1047Q211 1047 204 1044Q196 1041 194 1038Q191 1036 188 1028Q186 1021 187 986ZM1689 774Q1686 768 1677 760Q1668 753 1655 746Q1642 740 1610 739Q1578 738 1570 740Q1562 742 1551 748Q1540 754 1524 768Q1509 783 1502 796Q1494 809 1489 830Q1484 851 1484 940Q1484 1030 1480 1038Q1477 1045 1474 1044Q1470 1044 1466 1040Q1463 1037 1414 966Q1365 894 1358 890Q1350 887 1341 887Q1332 887 1324 892Q1316 897 1312 909Q1309 921 1309 1032Q1309 1142 1306 1146Q1304 1151 1298 1146Q1291 1142 1284 1127Q1276 1112 1239 1007Q1202 902 1198 897Q1194 892 1188 890Q1183 887 1174 887Q1164 887 1158 890Q1151 893 1142 912Q1133 930 1094 1045Q1054 1160 1053 1166Q1052 1173 1056 1182Q1059 1190 1062 1193Q1066 1196 1072 1198Q1077 1199 1090 1196Q1102 1194 1106 1190Q1109 1187 1116 1174Q1122 1160 1130 1153Q1139 1146 1176 1146Q1213 1146 1222 1154Q1230 1161 1240 1180Q1250 1198 1262 1216Q1275 1234 1298 1258Q1321 1283 1347 1300Q1373 1317 1386 1323Q1399 1329 1424 1336Q1450 1343 1476 1345Q1503 1347 1532 1346Q1561 1344 1588 1336Q1615 1329 1642 1316Q1669 1303 1674 1296Q1680 1290 1681 1281Q1682 1272 1680 1267Q1678 1262 1670 1256Q1662 1251 1650 1252Q1638 1252 1614 1263Q1589 1274 1560 1281Q1531 1288 1512 1288Q1494 1289 1463 1283Q1432 1277 1410 1268Q1389 1258 1375 1248Q1361 1238 1350 1227Q1340 1216 1338 1211Q1337 1206 1348 1200Q1360 1194 1364 1187Q1369 1180 1370 1114Q1370 1049 1373 1041Q1376 1033 1380 1034Q1384 1035 1388 1040Q1393 1045 1444 1118Q1494 1191 1504 1195Q1514 1199 1520 1198Q1526 1198 1532 1194Q1539 1191 1542 1183Q1545 1175 1545 1032Q1545 888 1546 866Q1548 845 1554 832Q1561 818 1570 810Q1578 803 1585 800Q1592 796 1607 796Q1622 797 1641 806Q1660 816 1670 814Q1679 813 1684 809Q1688 805 1690 800Q1692 794 1692 788Q1692 781 1689 774ZM1166 1032Q1172 1024 1176 1027Q1181 1030 1187 1048Q1193 1066 1192 1072Q1191 1077 1184 1082Q1177 1086 1170 1084Q1162 1083 1159 1080Q1156 1077 1154 1072Q1153 1067 1157 1054Q1161 1040 1166 1032ZM954 82Q945 85 926 97Q907 109 893 124Q879 140 870 156Q862 172 857 194Q852 216 852 400Q853 583 858 602Q863 622 870 635Q876 648 893 667Q910 686 922 694Q935 702 950 708Q965 714 994 714Q1023 715 1034 714Q1044 712 1061 704Q1078 695 1093 684Q1108 673 1114 674Q1121 676 1136 688Q1150 699 1161 704Q1172 710 1180 712Q1189 714 1222 714Q1255 713 1272 706Q1288 698 1299 690Q1310 682 1320 672Q1329 662 1340 644Q1350 625 1353 613Q1356 601 1356 579Q1357 557 1355 543Q1353 529 1346 512Q1338 495 1330 484Q1323 472 1324 466Q1326 459 1340 441Q1354 423 1362 408Q1369 394 1376 369Q1383 344 1384 312Q1384 280 1382 266Q1381 252 1374 232Q1367 211 1360 198Q1354 185 1338 164Q1322 143 1311 133Q1300 123 1280 110Q1259 97 1236 88Q1214 80 1186 78Q1159 77 1072 77Q986 77 974 78Q962 79 954 82ZM946 135Q958 127 966 124Q973 121 991 118Q1009 115 1079 115Q1149 115 1178 118Q1208 122 1227 130Q1246 139 1257 146Q1268 154 1281 166Q1294 178 1304 190Q1313 203 1320 218Q1328 233 1335 260Q1342 287 1342 309Q1341 331 1335 352Q1329 373 1322 388Q1314 403 1298 422Q1283 440 1266 452Q1249 465 1230 474Q1212 482 1182 490Q1152 497 1148 500Q1143 504 1142 508Q1141 511 1142 516Q1143 521 1146 524Q1149 528 1154 530Q1159 532 1166 532Q1172 532 1194 528Q1217 524 1250 510Q1282 496 1286 498Q1290 501 1302 526Q1313 551 1314 569Q1315 587 1306 610Q1297 633 1288 644Q1278 654 1270 660Q1261 667 1249 670Q1237 674 1216 674Q1196 673 1188 670Q1179 667 1164 657Q1150 647 1144 645Q1138 643 1136 640Q1133 637 1134 634Q1134 631 1142 623Q1150 615 1152 607Q1153 599 1150 595Q1147 591 1142 588Q1136 586 1130 586Q1124 586 1116 590Q1107 595 1086 623Q1065 651 1054 660Q1042 668 1033 670Q1024 673 1006 674Q989 675 974 672Q960 669 949 662Q938 654 926 640Q914 626 908 610Q901 595 899 582Q897 570 898 393Q898 216 900 206Q902 195 910 179Q917 163 926 153Q935 143 946 135Z"/></symbol></svg>
@@ -734,6 +742,16 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
     mailWrap.innerHTML =
       '<label for="romanse-cust-email" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px;color:#1e2b22;">Tu correo electrónico (para enviarte la confirmación) *</label>' +
       '<input type="email" id="romanse-cust-email" placeholder="ejemplo@correo.com" required style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#ffffff;color:#1e2b22;">';
+    function syncMailPlaceholder() {
+      var mInp = document.getElementById("romanse-cust-email");
+      if (!mInp) return;
+      var l = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
+      if (l === 'ca') l = 'va';
+      var phMap = { es: "ejemplo@correo.com", va: "exemple@correu.com", fr: "exemple@courriel.com", en: "example@email.com" };
+      mInp.placeholder = phMap[l] || "ejemplo@correo.com";
+    }
+    syncMailPlaceholder();
+    new MutationObserver(syncMailPlaceholder).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
     // 4. Aviso de validación y botones de navegación
     var errBox = document.createElement("div");
@@ -779,32 +797,73 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
 
     function validateStep(targetStep){
       showErr("");
-      if (targetStep >= 2) {
-        var hasItems = false;
-        if (typeof Q !== "undefined") {
-          Object.keys(Q).forEach(function(k){ if (Number(Q[k]) > 0) hasItems = true; });
-        }
-        if (!hasItems) { showErr("Añade al menos un plato o bebida antes de continuar."); return false; }
+          var _lang = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
+    if (_lang === 'ca') _lang = 'va';
+    var _errT = {
+      es: {
+        empty: "Añade al menos un plato o bebida antes de continuar.",
+        name: "Por favor, escribe tu nombre para continuar al pago.",
+        email: "Por favor, introduce un correo electrónico válido para enviarte la confirmación.",
+        time: "Por favor, indica la hora de recogida o entrega.",
+        addr: "Por favor, indica la dirección de entrega en València."
+      },
+      va: {
+        empty: "Afig almenys un plat o beguda abans de continuar.",
+        name: "Per favor, escriu el teu nom per a continuar al pagament.",
+        email: "Per favor, introdueix un correu electrònic vàlid per a enviar-te la confirmació.",
+        time: "Per favor, indica l'hora de recollida o lliurament.",
+        addr: "Per favor, indica l'adreça de lliurament a València."
+      },
+      fr: {
+        empty: "Ajoutez au moins un plat ou une boisson avant de continuer.",
+        name: "Veuillez saisir votre nom pour passer au paiement.",
+        email: "Veuillez saisir une adresse e-mail valide pour recevoir votre confirmation.",
+        time: "Veuillez indiquer l'heure de retrait ou de livraison.",
+        addr: "Veuillez indiquer l'adresse de livraison à Valence."
+      },
+      en: {
+        empty: "Please add at least one dish or drink before continuing.",
+        name: "Please enter your name to proceed to payment.",
+        email: "Please enter a valid email address to receive your confirmation.",
+        time: "Please enter a pickup or delivery time.",
+        addr: "Please enter your delivery address in Valencia."
       }
-      if (targetStep >= 3) {
-        var nomEl = dlg.querySelector("#nm") || dlg.querySelector('input[placeholder*="Nombre"], input[placeholder*="nombre"]');
-        var horaEl = dlg.querySelector("#hr") || dlg.querySelector('input[type="time"], input[placeholder*="Hora"], input[placeholder*="hora"]');
-        var mailEl = document.getElementById("romanse-cust-email");
-        var dirEl = dlg.querySelector("#ad");
-        var modEl = dlg.querySelector("#mod");
+    }[_lang] || {
+      empty: "Añade al menos un plato o bebida antes de continuar.",
+      name: "Por favor, escribe tu nombre para continuar al pago.",
+      email: "Por favor, introduce un correo electrónico válido para enviarte la confirmación.",
+      time: "Por favor, indica la hora de recogida o entrega.",
+      addr: "Por favor, indica la dirección de entrega en València."
+    };
 
-        var nomVal = nomEl ? nomEl.value.trim() : "";
-        var horaVal = horaEl ? horaEl.value.trim() : "";
-        var mailVal = mailEl ? mailEl.value.trim() : "";
-        var esEnvio = modEl && (modEl.value.toLowerCase().indexOf("env") !== -1 || modEl.value.toLowerCase().indexOf("domicil") !== -1);
-        var dirVal = dirEl ? dirEl.value.trim() : "";
-
-        if (!nomVal) { showErr("Por favor, escribe tu nombre para continuar al pago."); return false; }
-        if (!mailVal || mailVal.indexOf("@") === -1 || mailVal.indexOf(".") === -1) { showErr("Por favor, introduce un correo electrónico válido para enviarte la confirmación."); return false; }
-        if (!horaVal) { showErr("Por favor, indica la hora de recogida o entrega."); return false; }
-        if (esEnvio && !dirVal) { showErr("Por favor, indica la dirección de entrega en València."); return false; }
+    if (targetStep >= 2) {
+      var hasItems = false;
+      if (typeof Q !== "undefined") {
+        Object.keys(Q).forEach(function(k){ if (Number(Q[k]) > 0) hasItems = true; });
       }
-      return true;
+      if (!hasItems) { showErr(_errT.empty); return false; }
+    }
+    if (targetStep >= 3) {
+      var nomEl = dlg.querySelector("#nm") || dlg.querySelector('input[placeholder*="Nombre"], input[placeholder*="nombre"]');
+      var horaEl = dlg.querySelector("#hr") || dlg.querySelector('input[type="time"], input[placeholder*="Hora"], input[placeholder*="hora"]');
+      var mailEl = document.getElementById("romanse-cust-email");
+      var dirEl = dlg.querySelector("#ad");
+      var modEl = dlg.querySelector("#mod");
+
+      var nomVal = nomEl ? nomEl.value.trim() : "";
+      var horaVal = horaEl ? horaEl.value.trim() : "";
+      var mailVal = mailEl ? mailEl.value.trim() : "";
+      var esEnvio = modEl && (modEl.value.toLowerCase().indexOf("env") !== -1 || modEl.value.toLowerCase().indexOf("domicil") !== -1);
+      var dirVal = dirEl ? dirEl.value.trim() : "";
+
+      if (!nomVal) { showErr(_errT.name); return false; }
+      if (!mailVal || mailVal.indexOf("@") === -1 || mailVal.indexOf(".") === -1) { showErr(_errT.email); return false; }
+      if (!horaVal) { showErr(_errT.time); return false; }
+      if (esEnvio && !dirVal) { showErr(_errT.addr); return false; }
+    }
+    return true;
+  }
+
     }
 
     function renderStep(n){
@@ -1363,6 +1422,9 @@ document.addEventListener("click", function(e) {
 
 
 })();
+  document.documentElement.style.visibility = 'visible';
+  setTimeout(function(){ document.documentElement.style.visibility = 'visible'; }, 120);
+
 </script>
 </body>
 </html>
