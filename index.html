@@ -645,10 +645,10 @@ bevRender();
 /* === CONEXIÓN UNIVERSAL WEB + CÓDIGO RECOGIDA -> COCINA ROMANSE === */
 var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80zpYjOD3lsJ3Tu7r_F_YZs2Yqf9BSyXl_9JB03CnL9fO7XKM_8Ly9_02/exec";
 
-// CHECKOUT EN 3 PASOS ESTILO WETACA (1. PLATOS -> 2. ENTREGA -> 3. CONFIRMAR PAGO)
+// CHECKOUT EN 3 PASOS CON VALIDACIÓN OBLIGATORIA, EMAIL CLIENTE Y 6 MÉTODOS DE PAGO
 (function(){
   var step = 1;
-  window.__romansePayMethod = "Tarjeta (TPV Virtual Redsys)";
+  window.__romansePayMethod = "Tarjeta (Visa / Mastercard)";
 
   function buildWizard(dlg){
     if (!dlg || dlg.dataset.romanseWizard === "1") return;
@@ -661,7 +661,7 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
     var btnRow = mlBtn.parentElement;
     var container = btnRow.parentElement;
 
-    // 1. Barra superior de progreso (1. Platos · 2. Entrega · 3. Pago)
+    // 1. Barra superior de progreso
     var bar = document.createElement("div");
     bar.id = "romanse-steps-bar";
     bar.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 14px;padding:6px;background:#ebe5d8;border-radius:10px;font-size:12px;font-weight:700;text-align:center;";
@@ -674,51 +674,81 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
     if (titleEl && titleEl.nextSibling) container.insertBefore(bar, titleEl.nextSibling);
     else container.insertBefore(bar, container.firstChild);
 
-    // 2. Bloque de Método de pago (solo visible en Paso 3)
+    // 2. Bloque de Método de pago (6 opciones oficiales en Paso 3)
     var paySec = document.createElement("div");
     paySec.id = "romanse-pay-section";
     paySec.style.cssText = "display:none;margin:12px 0;";
     paySec.innerHTML =
       '<div style="font-weight:700;font-size:13.5px;color:#1e2b22;margin-bottom:8px;">Selecciona método de pago</div>' +
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">' +
-        '<button type="button" data-pay="Tarjeta (TPV Virtual Redsys)" style="background:#2b4c32;color:#f5f1e8;border:1.5px solid #2b4c32;border-radius:10px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
+        '<button type="button" data-pay="Tarjeta (Visa / Mastercard)" style="background:#2b4c32;color:#f5f1e8;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
           '<div style="display:flex;align-items:center;gap:4px;height:18px;">' +
-            '<span style="display:inline-flex;"><span style="width:12px;height:12px;border-radius:50%;background:#eb001b;display:inline-block;"></span><span style="width:12px;height:12px;border-radius:50%;background:#f79e1b;display:inline-block;margin-left:-5px;"></span></span>' +
-            '<span style="font-weight:800;font-size:10px;background:#ffffff;color:#1a1f71;padding:1px 4px;border-radius:3px;">VISA</span>' +
+            '<span style="display:inline-flex;"><span style="width:11px;height:11px;border-radius:50%;background:#eb001b;display:inline-block;"></span><span style="width:11px;height:11px;border-radius:50%;background:#f79e1b;display:inline-block;margin-left:-4px;"></span></span>' +
+            '<span style="font-weight:800;font-size:9.5px;background:#ffffff;color:#1a1f71;padding:1px 4px;border-radius:3px;">VISA</span>' +
           '</div>' +
-          '<span style="font-weight:700;font-size:12.5px;">Tarjeta</span>' +
+          '<span style="font-weight:700;font-size:12px;">Tarjeta</span>' +
         '</button>' +
-        '<button type="button" data-pay="Bizum Comercio" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
+        '<button type="button" data-pay="Apple Pay" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
           '<div style="display:flex;align-items:center;height:18px;">' +
-            '<span style="font-weight:800;font-size:12px;color:#05c3dd;background:#0b2532;padding:1px 7px;border-radius:999px;">bizum</span>' +
+            '<span style="font-weight:700;font-size:11px;background:#000000;color:#ffffff;padding:1px 7px;border-radius:5px;">Apple Pay</span>' +
           '</div>' +
-          '<span style="font-weight:700;font-size:12.5px;">Bizum</span>' +
+          '<span style="font-weight:700;font-size:12px;">Apple Pay</span>' +
         '</button>' +
-        '<button type="button" data-pay="Pagar en el local (Calle de Dalt, 28)" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
+        '<button type="button" data-pay="Google Pay" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
           '<div style="display:flex;align-items:center;height:18px;">' +
-            '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' +
+            '<span style="font-weight:700;font-size:11px;background:#ffffff;color:#3c4043;border:1px solid #d5cec2;padding:1px 7px;border-radius:5px;">G Pay</span>' +
           '</div>' +
-          '<span style="font-weight:700;font-size:12.5px;">En el local</span>' +
+          '<span style="font-weight:700;font-size:12px;">Google Pay</span>' +
+        '</button>' +
+        '<button type="button" data-pay="Bizum Comercio" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
+          '<div style="display:flex;align-items:center;height:18px;">' +
+            '<span style="font-weight:800;font-size:11.5px;color:#05c3dd;background:#0b2532;padding:1px 7px;border-radius:999px;">bizum</span>' +
+          '</div>' +
+          '<span style="font-weight:700;font-size:12px;">Bizum</span>' +
+        '</button>' +
+        '<button type="button" data-pay="PayPal" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
+          '<div style="display:flex;align-items:center;height:18px;">' +
+            '<span style="font-weight:800;font-style:italic;font-size:11px;background:#ffffff;color:#003087;border:1px solid #d5cec2;padding:1px 6px;border-radius:5px;">PayPal</span>' +
+          '</div>' +
+          '<span style="font-weight:700;font-size:12px;">PayPal</span>' +
+        '</button>' +
+        '<button type="button" data-pay="Pagar en el local (Calle de Dalt, 28)" style="background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:9px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;">' +
+          '<div style="display:flex;align-items:center;height:18px;">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' +
+          '</div>' +
+          '<span style="font-weight:700;font-size:12px;">En el local</span>' +
         '</button>' +
       '</div>' +
-      '<div id="romanse-pay-info" style="margin-top:8px;padding:9px 11px;background:#ffffff;border:1px solid #e2dbd0;border-radius:8px;font-size:12px;color:#4a453e;line-height:1.45;">' +
-        'Prepago online seguro (TPV Virtual Redsys / Stripe) obligatorio para envíos con <strong>Glovo On-Demand</strong>. <em>(Modo demostración académica)</em>.' +
+      '<div id="romanse-pay-info" style="margin-top:8px;padding:8px 10px;background:#ffffff;border:1px solid #e2dbd0;border-radius:8px;font-size:12px;color:#4a453e;line-height:1.45;">' +
+        'Prepago online seguro con <strong>Tarjeta (Visa / Mastercard)</strong> válido para envíos <strong>Glovo On-Demand</strong> o recogida. <em>(Modo demostración académica)</em>.' +
       '</div>';
     container.insertBefore(paySec, btnRow);
+    // 3. Campo obligatorio de correo electrónico del cliente en Paso 2 (Entrega)
+    var mailWrap = document.createElement("div");
+    mailWrap.id = "romanse-cust-email-wrap";
+    mailWrap.style.cssText = "margin-top:10px;";
+    mailWrap.innerHTML =
+      '<label for="romanse-cust-email" style="display:block;font-weight:600;font-size:13px;margin-bottom:5px;color:#1e2b22;">Tu correo electrónico (para enviarte la confirmación) *</label>' +
+      '<input type="email" id="romanse-cust-email" placeholder="ejemplo@correo.com" required style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#ffffff;color:#1e2b22;">';
 
-    // 3. Botones de navegación (Anterior / Siguiente)
+    // 4. Aviso de validación y botones de navegación
+    var errBox = document.createElement("div");
+    errBox.id = "romanse-step-err";
+    errBox.style.cssText = "display:none;margin-top:10px;padding:9px 12px;background:#fdecea;border:1px solid #e5a9a2;color:#8a1f11;border-radius:8px;font-size:12.5px;font-weight:600;";
+
     var navRow = document.createElement("div");
     navRow.id = "romanse-nav-row";
     navRow.style.cssText = "display:flex;gap:8px;margin-top:12px;";
     navRow.innerHTML =
       '<button type="button" id="romanse-prev-btn" style="display:none;flex:1;background:#ffffff;color:#2b4c32;border:1.5px solid #2b4c32;border-radius:10px;padding:11px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;">← Anterior</button>' +
       '<button type="button" id="romanse-next-btn" style="flex:2;background:#2b4c32;color:#f5f1e8;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;">Siguiente: Entrega →</button>';
+
+    container.insertBefore(errBox, btnRow);
     container.insertBefore(navRow, btnRow);
 
-    // Clasificar bloques hijos del modal en Paso 1 (Platos) o Paso 2 (Entrega)
     var step1Els = [], step2Els = [];
     Array.from(container.children).forEach(function(ch){
-      if (ch === titleEl || ch === bar || ch === paySec || ch === navRow || ch === btnRow) return;
+      if (ch === titleEl || ch === bar || ch === paySec || ch === errBox || ch === navRow || ch === btnRow) return;
       if (ch.textContent && ch.textContent.indexOf("Por ahora el pago se realiza") !== -1) {
         ch.style.display = "none";
         return;
@@ -728,7 +758,53 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
       else step1Els.push(ch);
     });
 
+    if (step2Els.length > 0) {
+      var lastS2 = step2Els[step2Els.length - 1];
+      lastS2.parentElement.insertBefore(mailWrap, lastS2.nextSibling);
+      step2Els.push(mailWrap);
+    } else {
+      container.insertBefore(mailWrap, errBox);
+      step2Els.push(mailWrap);
+    }
+
+    function showErr(msg){
+      errBox.textContent = msg;
+      errBox.style.display = msg ? "block" : "none";
+    }
+
+    function validateStep(targetStep){
+      showErr("");
+      if (targetStep >= 2) {
+        var hasItems = false;
+        if (typeof Q !== "undefined") {
+          Object.keys(Q).forEach(function(k){ if (Number(Q[k]) > 0) hasItems = true; });
+        }
+        if (!hasItems) { showErr("Añade al menos un plato o bebida antes de continuar."); return false; }
+      }
+      if (targetStep >= 3) {
+        var nomEl = dlg.querySelector("#nm") || dlg.querySelector('input[placeholder*="Nombre"], input[placeholder*="nombre"]');
+        var horaEl = dlg.querySelector("#hr") || dlg.querySelector('input[type="time"], input[placeholder*="Hora"], input[placeholder*="hora"]');
+        var mailEl = document.getElementById("romanse-cust-email");
+        var dirEl = dlg.querySelector("#ad");
+        var modEl = dlg.querySelector("#mod");
+
+        var nomVal = nomEl ? nomEl.value.trim() : "";
+        var horaVal = horaEl ? horaEl.value.trim() : "";
+        var mailVal = mailEl ? mailEl.value.trim() : "";
+        var esEnvio = modEl && (modEl.value.toLowerCase().indexOf("env") !== -1 || modEl.value.toLowerCase().indexOf("domicil") !== -1);
+        var dirVal = dirEl ? dirEl.value.trim() : "";
+
+        if (!nomVal) { showErr("Por favor, escribe tu nombre para continuar al pago."); return false; }
+        if (!mailVal || mailVal.indexOf("@") === -1 || mailVal.indexOf(".") === -1) { showErr("Por favor, introduce un correo electrónico válido para enviarte la confirmación."); return false; }
+        if (!horaVal) { showErr("Por favor, indica la hora de recogida o entrega."); return false; }
+        if (esEnvio && !dirVal) { showErr("Por favor, indica la dirección de entrega en València."); return false; }
+      }
+      return true;
+    }
+
     function renderStep(n){
+      if (n > step && !validateStep(n)) return;
+      showErr("");
       step = n;
       bar.querySelectorAll("[data-st]").forEach(function(tab){
         var active = Number(tab.getAttribute("data-st")) === step;
@@ -761,18 +837,15 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
         b.style.color = "#f5f1e8";
         window.__romansePayMethod = b.getAttribute("data-pay");
         var info = document.getElementById("romanse-pay-info");
-        if (window.__romansePayMethod === "Tarjeta (TPV Virtual Redsys)") {
-          info.innerHTML = 'Prepago online seguro (TPV Virtual Redsys / Stripe) obligatorio para envíos con <strong>Glovo On-Demand</strong>. <em>(Modo demostración académica)</em>.';
-        } else if (window.__romansePayMethod === "Bizum Comercio") {
-          info.innerHTML = 'Pago móvil instantáneo <strong>Bizum Comercio</strong> válido para envíos <strong>Glovo On-Demand</strong> o recogida. <em>(Modo demostración académica)</em>.';
-        } else {
+        if (window.__romansePayMethod === "Pagar en el local (Calle de Dalt, 28)") {
           info.innerHTML = 'Pago directo en nuestro obrador de <strong>Calle de Dalt, 28</strong> al recoger (tarjeta, Bizum o efectivo).';
+        } else {
+          info.innerHTML = 'Prepago online seguro con <strong>' + window.__romansePayMethod + '</strong> válido para envíos <strong>Glovo On-Demand</strong> o recogida. <em>(Modo demostración académica)</em>.';
         }
       });
     });
 
-    // Reiniciar siempre en Paso 1 al abrir el modal
-    var mObs = new MutationObserver(function(){ if (dlg.open) renderStep(1); });
+    var mObs = new MutationObserver(function(){ if (dlg.open) { step = 1; renderStep(1); } });
     mObs.observe(dlg, { attributes: true, attributeFilter: ["open"] });
     renderStep(1);
   }
@@ -801,10 +874,10 @@ document.addEventListener("click", function(e) {
   var resumenLineas = [];
   var totalEuros = 0;
   var packVapor = document.getElementById("vapor") && document.getElementById("vapor").checked ? "Sí" : "No";
-  var packVapor = document.getElementById("vapor") && document.getElementById("vapor").checked ? "Sí" : "No";
   if (document.getElementById("vapor") && document.getElementById("vapor").value === "Sí") packVapor = "Sí";
 
-  var metodoPago = window.__romansePayMethod || "Tarjeta (TPV Virtual Redsys)";
+  var metodoPago = window.__romansePayMethod || "Tarjeta (Visa / Mastercard)";
+  var clienteEmail = document.getElementById("romanse-cust-email") ? document.getElementById("romanse-cust-email").value.trim() : "";
 
   if (typeof Q !== "undefined" && typeof D !== "undefined") {
     Object.keys(Q).forEach(function(k) {
@@ -831,12 +904,13 @@ document.addEventListener("click", function(e) {
 
   var dir = document.getElementById("ad") ? document.getElementById("ad").value.trim() : "";
   var hora = document.getElementById("hr") ? document.getElementById("hr").value.trim() : "";
-  var notas = ["Pago: " + metodoPago, dir, hora].filter(Boolean).join(" | ");
+  var notas = ["Pago: " + metodoPago, clienteEmail ? "Email: " + clienteEmail : "", dir, hora].filter(Boolean).join(" | ");
   var waHrefFinal = href;
   if (esPedidoWa && href.indexOf("text=") !== -1 && href.indexOf("ROM-") === -1) {
     var p1 = href.split("text=");
-    waHrefFinal = p1[0] + "text=" + encodeURIComponent("Nº Pedido: " + codigoRecogida + "\nPago: " + metodoPago + "\n") + p1[1];
+    waHrefFinal = p1[0] + "text=" + encodeURIComponent("Nº Pedido: " + codigoRecogida + "\nPago: " + metodoPago + (clienteEmail ? "\nEmail: " + clienteEmail : "") + "\n") + p1[1];
   }
+
   function despacharACocinaYConfirmar() {
     fetch(URL_WEBHOOK_ROMANSE, {
       method: "POST", mode: "no-cors", keepalive: true,
@@ -850,6 +924,7 @@ document.addEventListener("click", function(e) {
     });
     if (esPedidoWa) window.open(waHrefFinal, "_blank");
 
+    var destinoMail = clienteEmail ? "<strong>" + clienteEmail + "</strong> y a <strong>inforomanse@gmail.com</strong>" : "<strong>inforomanse@gmail.com</strong>";
     var prev = document.getElementById("romanse-ticket-modal");
     if (prev) prev.remove();
     var m = document.createElement("div");
@@ -857,11 +932,11 @@ document.addEventListener("click", function(e) {
     m.style.cssText = "position:fixed;inset:0;background:rgba(20,36,25,.65);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
     m.innerHTML = '<div style="background:#f5f1e8;border:1px solid #d5cec2;border-radius:18px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3);">' +
       '<div style="background:#2b4c32;color:#f5f1e8;padding:18px 20px;">' +
-        '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;">Pedido pagado y confirmado · ROMANSE</div>' +
+        '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;">Pedido confirmado · ROMANSE</div>' +
         '<div style="font-size:22px;font-weight:700;margin-top:4px;">Nº de Pedido: ' + codigoRecogida + '</div>' +
       '</div>' +
       '<div style="padding:18px 20px;color:#1e2b22;font-size:14px;line-height:1.6;">' +
-        '<p style="margin:0 0 10px;">Comanda enviada a cocina y comprobante remitido a <strong>inforomanse@gmail.com</strong>.</p>' +
+        '<p style="margin:0 0 10px;">Comanda enviada a cocina y copia de confirmación enviada a ' + destinoMail + '.</p>' +
         '<div style="background:#ffffff;border:1px solid #e2dbd0;border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;">' +
           resumenLineas.join("<br>") +
           '<div style="border-top:1px solid #e2dbd0;margin-top:8px;padding-top:8px;font-size:12.5px;color:#4a453e;"><strong>Método de pago:</strong> ' + metodoPago + '</div>' +
@@ -897,13 +972,16 @@ document.addEventListener("click", function(e) {
   pm.style.cssText = "position:fixed;inset:0;background:rgba(20,36,25,.68);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
 
   var esBizum = metodoPago === "Bizum Comercio";
+  var esWallet = metodoPago === "Apple Pay" || metodoPago === "Google Pay" || metodoPago === "PayPal";
   var camposHtml = esBizum
     ? '<div style="margin-bottom:12px;"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Teléfono móvil asociado a Bizum</label><input type="tel" value="+34 600 000 000" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#fcfaf6;"></div>'
-    : '<div style="margin-bottom:10px;"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Número de tarjeta (Demo)</label><input type="text" value="4548 •••• •••• 1234" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#fcfaf6;"></div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">' +
-        '<div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Caducidad</label><input type="text" value="09 / 29" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#fcfaf6;"></div>' +
-        '<div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">CVV</label><input type="text" value="•••" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#fcfaf6;"></div>' +
-      '</div>';
+    : esWallet
+      ? '<div style="margin-bottom:12px;padding:10px;background:#f7f3eb;border-radius:8px;font-size:13px;">Cuenta vinculada: <strong>' + (clienteEmail || 'cliente@romanse.es') + '</strong> · Autorización biométrica lista.</div>'
+      : '<div style="margin-bottom:10px;"><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Número de tarjeta (Demo)</label><input type="text" value="4548 •••• •••• 1234" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#fcfaf6;"></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">' +
+          '<div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Caducidad</label><input type="text" value="09 / 29" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#fcfaf6;"></div>' +
+          '<div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">CVV</label><input type="text" value="•••" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cfc7bb;border-radius:8px;font-size:14px;background:#fcfaf6;"></div>' +
+        '</div>';
 
   pm.innerHTML = '<div style="background:#f5f1e8;border:1px solid #d5cec2;border-radius:18px;max-width:410px;width:100%;overflow:hidden;box-shadow:0 22px 55px rgba(0,0,0,.32);">' +
     '<div style="background:#2b4c32;color:#f5f1e8;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">' +
@@ -916,18 +994,14 @@ document.addEventListener("click", function(e) {
     '<div style="padding:18px 20px;color:#1e2b22;font-size:13.5px;">' +
       '<div style="background:#ffffff;border:1px solid #e2dbd0;border-radius:12px;padding:14px;margin-bottom:14px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #eee8de;">' +
-          '<strong>' + (esBizum ? 'Bizum Comercio' : 'Tarjeta bancaria') + '</strong>' +
-          (esBizum
-            ? '<span style="font-weight:800;font-size:12px;color:#05c3dd;background:#0b2532;padding:2px 8px;border-radius:999px;">bizum</span>'
-            : '<span style="display:inline-flex;align-items:center;gap:5px;"><span style="display:inline-flex;"><span style="width:13px;height:13px;border-radius:50%;background:#eb001b;display:inline-block;"></span><span style="width:13px;height:13px;border-radius:50%;background:#f79e1b;display:inline-block;margin-left:-5px;"></span></span><span style="font-weight:800;font-size:10px;color:#1a1f71;border:1px solid #d5cec2;padding:1px 5px;border-radius:3px;">VISA</span></span>') +
+          '<strong>' + metodoPago + '</strong>' +
+          '<span style="font-size:11px;font-weight:700;color:#2b4c32;background:#eef5f0;padding:2px 8px;border-radius:999px;">SSL · 3D Secure</span>' +
         '</div>' +
         camposHtml +
         '<div style="font-size:11.5px;color:#6b645c;">Entorno de demostración académica: sin cargo bancario real. La comanda se enviará a cocina al confirmar.</div>' +
       '</div>' +
       '<button type="button" id="romanse-pay-confirm" style="width:100%;background:#2b4c32;color:#f5f1e8;border:none;border-radius:10px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer;">Confirmar pago (' + totalEuros.toFixed(2).replace(".", ",") + ' €)</button>' +
     '</div>' +
-  '</div>';
-
   document.body.appendChild(pm);
   document.getElementById("romanse-pay-cancel").addEventListener("click", function(){ pm.remove(); });
   document.getElementById("romanse-pay-confirm").addEventListener("click", function(){
@@ -935,9 +1009,6 @@ document.addEventListener("click", function(e) {
     despacharACocinaYConfirmar();
   });
 }, true);
-
-
-
 
 
 </script>
@@ -958,7 +1029,7 @@ document.addEventListener("click", function(e) {
 </footer>
 
 <!-- CHAT DE ATENCIÓN AL CLIENTE ROMANSE (DESBLOQUEADO Y LIMPIO) -->
-<div id="romanse-chat-wrap" style="position:fixed;bottom:22px;left:22px;z-index:2147483647;display:flex;flex-direction:column;align-items:flex-start;font-family:inherit;">
+<div id="romanse-chat-wrap" style="position:fixed;bottom:86px;left:22px;z-index:2147483647;display:flex;flex-direction:column;align-items:flex-start;font-family:inherit;opacity:0.9;">
   <div id="romanse-chat-win" style="display:none;width:340px;max-width:90vw;background:#f5f1e8;border:1px solid #d5cec2;border-radius:18px;box-shadow:0 16px 40px rgba(20,36,25,.28);margin-bottom:12px;overflow:hidden;">
     <div style="background:#2b4c32;color:#f5f1e8;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;">
       <div>
