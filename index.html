@@ -820,13 +820,15 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
       paySec.style.display = (step === 3) ? "block" : "none";
       btnRow.style.display = (step === 3) ? "" : "none";
 
-            if (step === 3) {
+                  if (step === 3) {
         var totalPlatos = 0;
+        var totalBebidas = 0;
         if (typeof Q !== "undefined" && typeof D !== "undefined") {
           Object.keys(Q).forEach(function(k){
             var qn = Number(Q[k]) || 0;
-            if (qn > 0 && D[Number(k)] && D[Number(k)][2] !== "Bebidas") {
-              totalPlatos += qn;
+            if (qn > 0 && D[Number(k)]) {
+              if (D[Number(k)][2] === "Bebidas") totalBebidas += qn;
+              else totalPlatos += qn;
             }
           });
         }
@@ -834,10 +836,19 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
         var modSel = dlg.querySelector("#mod");
         var esEnvioDom = modSel && (modSel.value.toLowerCase().indexOf("env") !== -1 || modSel.value.toLowerCase().indexOf("domicil") !== -1);
         var btnLocal = paySec.querySelector('button[data-pay*="local"]');
+        var btnBizum = paySec.querySelector('button[data-pay="Bizum Comercio"]');
+        var btnPaypal = paySec.querySelector('button[data-pay="PayPal"]');
+        var gridPay = btnLocal ? btnLocal.parentElement : null;
 
-        if (btnLocal) {
-          if (totalPlatos >= 2 || esEnvioDom) {
+        if (btnLocal && gridPay) {
+          var bloquearLocal = esEnvioDom || totalPlatos >= 2 || totalBebidas >= 2;
+          if (bloquearLocal) {
             btnLocal.style.display = "none";
+            gridPay.style.gridTemplateColumns = "repeat(6, 1fr)";
+            gridPay.querySelectorAll("button[data-pay]").forEach(function(b){ b.style.gridColumn = "span 2"; });
+            if (btnBizum) btnBizum.style.gridColumn = "2 / span 2";
+            if (btnPaypal) btnPaypal.style.gridColumn = "4 / span 2";
+
             if (window.__romansePayMethod && window.__romansePayMethod.indexOf("local") !== -1) {
               var firstOnline = paySec.querySelector('button[data-pay="Tarjeta (Visa / Mastercard)"]');
               if (firstOnline) firstOnline.click();
@@ -845,9 +856,11 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
             var infoBox = document.getElementById("romanse-pay-info");
             if (infoBox) infoBox.innerHTML = esEnvioDom
               ? '<strong>Prepago online obligatorio:</strong> Los envíos a domicilio con <strong>Glovo On-Demand</strong> requieren pago adelantado.'
-              : '<strong>Prepago online obligatorio (2 o más platos):</strong> Para pedidos de 2 o más platos es necesario confirmar el pago desde la web.';
+              : '<strong>Prepago online obligatorio:</strong> Para pedidos con 2 o más platos o bebidas es necesario confirmar el pago desde la web.';
           } else {
             btnLocal.style.display = "flex";
+            gridPay.style.gridTemplateColumns = "repeat(3, 1fr)";
+            gridPay.querySelectorAll("button[data-pay]").forEach(function(b){ b.style.gridColumn = "auto"; });
           }
         }
       }
