@@ -795,11 +795,11 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
       errBox.style.display = msg ? "block" : "none";
     }
 
-    function validateStep(targetStep){
-      showErr("");
-          var _lang = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
+     function validateStep(targetStep){
+    showErr("");
+    var _lang = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
     if (_lang === 'ca') _lang = 'va';
-    var _errT = {
+    var _dict = {
       es: {
         empty: "Añade al menos un plato o bebida antes de continuar.",
         name: "Por favor, escribe tu nombre para continuar al pago.",
@@ -828,13 +828,8 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
         time: "Please enter a pickup or delivery time.",
         addr: "Please enter your delivery address in Valencia."
       }
-    }[_lang] || {
-      empty: "Añade al menos un plato o bebida antes de continuar.",
-      name: "Por favor, escribe tu nombre para continuar al pago.",
-      email: "Por favor, introduce un correo electrónico válido para enviarte la confirmación.",
-      time: "Por favor, indica la hora de recogida o entrega.",
-      addr: "Por favor, indica la dirección de entrega en València."
     };
+    var _errT = _dict[_lang] || _dict.es;
 
     if (targetStep >= 2) {
       var hasItems = false;
@@ -864,7 +859,6 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
     return true;
   }
 
-    }
 
     function renderStep(n){
       if (n > step && !validateStep(n)) return;
