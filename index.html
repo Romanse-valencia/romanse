@@ -757,7 +757,8 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
         ch.style.display = "none";
         return;
       }
-      var hasDelivery = ch.querySelector("#ad, #hr, #nm, #mod") || (ch.textContent && (ch.textContent.indexOf("Recogida o envío") !== -1 || ch.textContent.indexOf("Dirección") !== -1 || ch.textContent.indexOf("Hora") !== -1 || ch.textContent.indexOf("Nombre") !== -1));
+         var txtB = (ch.textContent || "").toLowerCase();
+   var hasDelivery = ch.querySelector("#ad, #hr, #nm, #mod") || txtB.indexOf("recog") !== -1 || txtB.indexOf("domicil") !== -1 || txtB.indexOf("direcci") !== -1 || txtB.indexOf("hora") !== -1 || txtB.indexOf("nombre") !== -1 || txtB.indexOf("glovo") !== -1;
       if (hasDelivery) step2Els.push(ch);
       else step1Els.push(ch);
     });
