@@ -1196,7 +1196,7 @@ document.addEventListener("click", function(e) {
   }
   document.addEventListener('click', function(){ setTimeout(ajustarChatBar, 0); }, true);
   ajustarChatBar();
-   // TRADUCTOR AUTOMÁTICO UNIVERSAL (ES / VA / FR / EN) DETECTANDO BOTÓN ACTIVO
+     // TRADUCTOR AUTOMÁTICO COMPLETO (ES / VA / FR / EN) — LOGO MASTERCARD/VISA INTACTO + LEGAL + PAGO + CHAT
   function detectRomanseLang(){
     var activeBtn = document.querySelector('header button[aria-pressed="true"], header .active, nav .active, [data-lang].active');
     if (activeBtn) {
@@ -1206,7 +1206,7 @@ document.addEventListener("click", function(e) {
       if (t === 'en' || t.indexOf('eng') === 0 || t.indexOf('ing') === 0) return 'en';
       if (t === 'es' || t.indexOf('esp') === 0) return 'es';
     }
-    var h1 = document.body ? document.body.innerText.slice(0, 500) : '';
+    var h1 = document.body ? document.body.innerText.slice(0, 600) : '';
     if (h1.indexOf('Cuina casolana') !== -1 || h1.indexOf('La nostra carta') !== -1 || h1.indexOf('Com funciona') !== -1) return 'va';
     if (h1.indexOf('Cuisine maison') !== -1 || h1.indexOf('Notre carte') !== -1 || h1.indexOf('Comment ça marche') !== -1) return 'fr';
     if (h1.indexOf('Homemade') !== -1 || h1.indexOf('Our menu') !== -1 || h1.indexOf('How it works') !== -1) return 'en';
@@ -1222,41 +1222,65 @@ document.addEventListener("click", function(e) {
         s1: '1. Platos', s2: '2. Entrega', s3: '3. Pago',
         prev: '← Anterior', next2: 'Siguiente: Entrega →', next3: 'Siguiente: Confirmar pago →',
         payTit: 'Selecciona método de pago', localBtn: 'En el local', cardBtn: 'Tarjeta',
+        payInfoOnline: 'Prepago online seguro válido para envíos <strong>Glovo On-Demand</strong> o recogida. <em>(Modo demostración académica)</em>.',
+        payInfoLocal: 'Pago directo en nuestro obrador de <strong>Calle de Dalt, 28</strong> al recoger.',
         mailLbl: 'Tu correo electrónico (para enviarte la confirmación) *',
         chatTit: 'Atención al Cliente · ROMANSE', chatPh: 'Escribe tu mensaje...', chatSend: 'Enviar',
         c1: 'Horario y ubicación', c2: 'Cómo calentar', c3: 'Envío a domicilio', c4: 'Alérgenos',
+        aviso: '<strong>AVISO LEGAL (LSSI-CE · Ley 34/2002)</strong> · Titular: Proyecto empresarial <strong>ROMANSE</strong> (en fase de constitución preapertura) · Cocina casera para llevar · Calle de Dalt, 28, Barrio de El Carmen, Ciutat Vella, 46003 València · Contacto: <a href="mailto:inforomanse@gmail.com" style="color:inherit;text-decoration:underline;">inforomanse@gmail.com</a>. Precios con IVA incluido (10 % en comidas, aguas, refrescos y cerveza 0,0; 21 % en bebidas con alcohol). Prohibida la venta de alcohol a menores de 18 años y para llevar de 22:00 a 08:00 h (Ordenanza Municipal de València).',
         privSum: 'Política de Privacidad (RGPD UE 2016/679 y LOPDGDD 3/2018)',
-        condSum: 'Condiciones de Compra, Pagos, Alérgenos y Desistimiento (TRLGDCU)'
+        privBody: '<strong>Responsable:</strong> Proyecto ROMANSE (inforomanse@gmail.com). <strong>Finalidad y conservación:</strong> Los datos del pedido se tratan exclusivamente para gestionar y entregar su comanda, conservándose solo durante el tiempo necesario para el servicio y obligaciones fiscales. <strong>Encargados:</strong> Google (Apps Script / Sheets) y Glovo On-Demand para entregas a domicilio. Derechos en inforomanse@gmail.com.',
+        condSum: 'Condiciones de Compra, Pagos, Alérgenos y Desistimiento (TRLGDCU)',
+        condBody: '<strong>Pagos:</strong> Prepago online obligatorio para envíos a domicilio (Glovo On-Demand) o pedidos de 2 o más platos/bebidas; pago en local disponible solo para pedidos individuales de recogida. Entorno de demostración académica sin cargo bancario real. <strong>Desistimiento:</strong> Excluido en comidas elaboradas perecederas (art. 103.d RDL 1/2007). <strong>Alérgenos:</strong> Etiqueta con instrucciones de regeneración e información de los 14 alérgenos (Reg. UE 1169/2011).',
+        cookies: '<strong>Almacenamiento técnico (Art. 22.2 LSSI-CE):</strong> Esta web utiliza únicamente almacenamiento local técnico (localStorage) para recordar el idioma seleccionado, sin cookies publicitarias ni de seguimiento.'
       },
       va: {
         s1: '1. Plats', s2: '2. Lliurament', s3: '3. Pagament',
         prev: '← Anterior', next2: 'Següent: Lliurament →', next3: 'Següent: Confirmar pagament →',
         payTit: 'Selecciona mètode de pagament', localBtn: 'Al local', cardBtn: 'Targeta',
+        payInfoOnline: 'Prepagament en línia segur vàlid per a enviaments <strong>Glovo On-Demand</strong> o recollida. <em>(Entorn de demostració acadèmica)</em>.',
+        payInfoLocal: 'Pagament directe al nostre obrador de <strong>Carrer de Dalt, 28</strong> en recollir.',
         mailLbl: 'El teu correu electrònic (per a enviar-te la confirmació) *',
         chatTit: 'Atenció al Client · ROMANSE', chatPh: 'Escriu el teu missatge...', chatSend: 'Enviar',
         c1: 'Horari i ubicació', c2: 'Com calfar', c3: 'Enviament a domicili', c4: 'Al·lèrgens',
+        aviso: '<strong>AVÍS LEGAL (LSSI-CE · Llei 34/2002)</strong> · Titular: Projecte empresarial <strong>ROMANSE</strong> (en fase de constitució preobertura) · Cuina casolana per a emportar · Carrer de Dalt, 28, Barri del Carme, Ciutat Vella, 46003 València · Contacte: <a href="mailto:inforomanse@gmail.com" style="color:inherit;text-decoration:underline;">inforomanse@gmail.com</a>. Preus amb IVA inclòs (10 % en menjars, aigües, refrescos i cervesa 0,0; 21 % en begudes amb alcohol). Prohibida la venda d’alcohol a menors de 18 anys i de 22:00 a 08:00 h.',
         privSum: 'Política de Privacitat (RGPD UE 2016/679 i LOPDGDD 3/2018)',
-        condSum: 'Condicions de Compra, Pagaments, Al·lèrgens i Desistiment (TRLGDCU)'
+        privBody: '<strong>Responsable:</strong> Projecte ROMANSE (inforomanse@gmail.com). <strong>Finalitat i conservació:</strong> Les dades de la comanda es tracten exclusivament per a gestionar i lliurar el servei, conservant-se només el temps imprescindible. <strong>Encarregats:</strong> Google (Apps Script / Sheets) i Glovo On-Demand per a enviaments a domicili. Drets a inforomanse@gmail.com.',
+        condSum: 'Condicions de Compra, Pagaments, Al·lèrgens i Desistiment (TRLGDCU)',
+        condBody: '<strong>Pagaments:</strong> Prepagament en línia obligatori per a enviaments a domicili o comandes de 2 o més plats/begudes; pagament al local només per a comandes individuals de recollida. Entorn de demostració acadèmica sense càrrec real. <strong>Desistiment:</strong> Exclòs en menjars preparats peribles (art. 103.d RDL 1/2007). <strong>Al·lèrgens:</strong> Etiqueta de regeneració i 14 al·lèrgens (Reg. UE 1169/2011).',
+        cookies: '<strong>Emmagatzematge tècnic (Art. 22.2 LSSI-CE):</strong> Aquest web utilitza únicament emmagatzematge local tècnic (localStorage) per a recordar l’idioma seleccionat, sense galetes publicitàries ni de seguiment.'
       },
       fr: {
         s1: '1. Plats', s2: '2. Livraison', s3: '3. Paiement',
         prev: '← Précédent', next2: 'Suivant : Livraison →', next3: 'Suivant : Confirmer le paiement →',
         payTit: 'Choisissez le mode de paiement', localBtn: 'Sur place', cardBtn: 'Carte',
+        payInfoOnline: 'Prépaiement en ligne sécurisé valable pour la livraison <strong>Glovo On-Demand</strong> ou le retrait. <em>(Mode démonstration académique)</em>.',
+        payInfoLocal: 'Paiement direct dans notre atelier au <strong>Calle de Dalt, 28</strong> lors du retrait.',
         mailLbl: 'Votre e-mail (pour recevoir la confirmation) *',
         chatTit: 'Service Client · ROMANSE', chatPh: 'Écrivez votre message...', chatSend: 'Envoyer',
         c1: 'Horaires et adresse', c2: 'Comment réchauffer', c3: 'Livraison à domicile', c4: 'Allergènes',
+        aviso: '<strong>MENTIONS LÉGALES (LSSI-CE · Loi 34/2002)</strong> · Titulaire : Projet entrepreneurial <strong>ROMANSE</strong> (en cours de constitution) · Cuisine maison à emporter · Calle de Dalt, 28, El Carmen, 46003 Valence · Contact : <a href="mailto:inforomanse@gmail.com" style="color:inherit;text-decoration:underline;">inforomanse@gmail.com</a>. Prix TTC (10 % sur plats, eaux, sodas et bière 0,0 ; 21 % sur boissons alcoolisées). Vente d’alcool interdite aux mineurs et à emporter de 22h00 à 08h00.',
         privSum: 'Politique de Confidentialité (RGPD UE 2016/679)',
-        condSum: 'Conditions d’Achat, Paiements, Allergènes et Rétractation'
+        privBody: '<strong>Responsable :</strong> Projet ROMANSE (inforomanse@gmail.com). <strong>Finalité :</strong> Les données sont traitées uniquement pour gérer et livrer votre commande, conservées le temps strictement nécessaire. <strong>Sous-traitants :</strong> Google (Apps Script / Sheets) et Glovo On-Demand pour la livraison à domicile. Droits : inforomanse@gmail.com.',
+        condSum: 'Conditions d’Achat, Paiements, Allergènes et Rétractation',
+        condBody: '<strong>Paiements :</strong> Prépaiement en ligne obligatoire pour la livraison à domicile ou dès 2 plats/boissons ; paiement sur place uniquement pour 1 plat/boisson à emporter. Mode démonstration académique sans débit réel. <strong>Rétractation :</strong> Exclue pour les plats préparés périssables (art. 103.d RDL 1/2007). <strong>Allergènes :</strong> Étiquette de remise en température et 14 allergènes (Règl. UE 1169/2011).',
+        cookies: '<strong>Stockage technique (Art. 22.2 LSSI-CE) :</strong> Ce site utilise uniquement le stockage local technique (localStorage) pour mémoriser la langue choisie, sans cookies publicitaires ni de suivi.'
       },
       en: {
         s1: '1. Dishes', s2: '2. Delivery', s3: '3. Payment',
         prev: '← Back', next2: 'Next: Delivery →', next3: 'Next: Confirm payment →',
         payTit: 'Select payment method', localBtn: 'At store', cardBtn: 'Card',
+        payInfoOnline: 'Secure online prepayment valid for <strong>Glovo On-Demand</strong> delivery or store pickup. <em>(Academic demonstration mode)</em>.',
+        payInfoLocal: 'Direct payment at our kitchen at <strong>Calle de Dalt, 28</strong> upon pickup.',
         mailLbl: 'Your email (to receive order confirmation) *',
         chatTit: 'Customer Support · ROMANSE', chatPh: 'Type your message...', chatSend: 'Send',
         c1: 'Hours & location', c2: 'How to reheat', c3: 'Home delivery', c4: 'Allergens',
+        aviso: '<strong>LEGAL NOTICE (LSSI-CE · Act 34/2002)</strong> · Owner: <strong>ROMANSE</strong> business project (pre-opening incorporation phase) · Homemade takeaway food · Calle de Dalt, 28, El Carmen, 46003 Valencia · Contact: <a href="mailto:inforomanse@gmail.com" style="color:inherit;text-decoration:underline;">inforomanse@gmail.com</a>. Prices include VAT (10% food, water, soft drinks & 0.0 beer; 21% alcoholic beverages). Alcohol sales prohibited to under-18s and from 10:00 PM to 8:00 AM.',
         privSum: 'Privacy Policy (GDPR EU 2016/679)',
-        condSum: 'Terms of Purchase, Payments, Allergens & Withdrawal'
+        privBody: '<strong>Controller:</strong> ROMANSE Project (inforomanse@gmail.com). <strong>Purpose:</strong> Order data is processed solely to prepare and deliver your order and retained only as long as required for service and tax compliance. <strong>Processors:</strong> Google (Apps Script / Sheets) and Glovo On-Demand for home delivery. Rights at inforomanse@gmail.com.',
+        condSum: 'Terms of Purchase, Payments, Allergens & Withdrawal',
+        condBody: '<strong>Payments:</strong> Online prepayment required for home delivery or orders with 2+ dishes/drinks; pay-at-store available only for single-item pickup orders. Academic demo environment with no real bank charges. <strong>Withdrawal:</strong> Excluded for perishable prepared meals (Art. 103.d RDL 1/2007). <strong>Allergens:</strong> Reheating instructions and 14 allergens labelled on every dish (Reg. EU 1169/2011).',
+        cookies: '<strong>Technical storage (Art. 22.2 LSSI-CE):</strong> This website uses only technical local storage (localStorage) to remember your selected language, with no advertising or tracking cookies.'
       }
     };
 
@@ -1278,13 +1302,31 @@ document.addEventListener("click", function(e) {
     var psec = document.getElementById('romanse-pay-section');
     if (psec) {
       if (psec.firstElementChild) psec.firstElementChild.textContent = d.payTit;
-      var bCard = psec.querySelector('button[data-pay*="Tarjeta"] span:last-child'); if (bCard) bCard.textContent = d.cardBtn;
-      var bLoc = psec.querySelector('button[data-pay*="local"] span:last-child'); if (bLoc) bLoc.textContent = d.localBtn;
+      var btnCard = psec.querySelector('button[data-pay*="Tarjeta"]');
+      if (btnCard && btnCard.children[1]) btnCard.children[1].textContent = d.cardBtn;
+      var btnLoc = psec.querySelector('button[data-pay*="local"]');
+      if (btnLoc && btnLoc.children[1]) btnLoc.children[1].textContent = d.localBtn;
+      var pInfo = document.getElementById('romanse-pay-info');
+      if (pInfo) {
+        var isLocSel = window.__romansePayMethod && window.__romansePayMethod.indexOf('local') !== -1;
+        pInfo.innerHTML = isLocSel ? d.payInfoLocal : d.payInfoOnline;
+      }
     }
 
-    var sums = document.querySelectorAll('#romanse-legal-footer summary');
-    if (sums[0]) sums[0].textContent = d.privSum;
-    if (sums[1]) sums[1].textContent = d.condSum;
+    var ft = document.getElementById('romanse-legal-footer');
+    if (ft && ft.firstElementChild) {
+      var cols = ft.firstElementChild.children;
+      if (cols[0]) cols[0].innerHTML = d.aviso;
+      if (cols[1]) {
+        var s0 = cols[1].querySelector('summary'); if (s0) s0.textContent = d.privSum;
+        var p0 = cols[1].querySelector('p'); if (p0) p0.innerHTML = d.privBody;
+      }
+      if (cols[2]) {
+        var s1 = cols[2].querySelector('summary'); if (s1) s1.textContent = d.condSum;
+        var p1 = cols[2].querySelector('p'); if (p1) p1.innerHTML = d.condBody;
+      }
+      if (cols[3]) cols[3].innerHTML = d.cookies;
+    }
 
     var cWin = document.getElementById('romanse-chat-win');
     if (cWin) {
@@ -1300,6 +1342,7 @@ document.addEventListener("click", function(e) {
     }
   }
   setInterval(syncRomanseLang, 350);
+
 
 
 })();
