@@ -1195,22 +1195,44 @@ document.addEventListener("click", function(e) {
   }
   document.addEventListener('click', function(){ setTimeout(ajustarChatBar, 0); }, true);
   ajustarChatBar();
-  // TRADUCTOR AUTOMÁTICO MULTIIDIOMA (ES / VA / FR / EN) PARA CHECKOUT, PAGO, LEGAL Y CHAT
-  var __lastLang = '';
+   // TRADUCTOR AUTOMÁTICO UNIVERSAL (ES / VA / FR / EN) DETECTANDO BOTÓN ACTIVO
+  function detectRomanseLang(){
+    var activeBtn = document.querySelector('header button[aria-pressed="true"], header .active, nav .active, [data-lang].active');
+    if (activeBtn) {
+      var t = activeBtn.textContent.trim().toLowerCase();
+      if (t === 'va' || t.indexOf('val') === 0) return 'va';
+      if (t === 'fr' || t.indexOf('fra') === 0) return 'fr';
+      if (t === 'en' || t.indexOf('eng') === 0 || t.indexOf('ing') === 0) return 'en';
+      if (t === 'es' || t.indexOf('esp') === 0) return 'es';
+    }
+    var h1 = document.body ? document.body.innerText.slice(0, 500) : '';
+    if (h1.indexOf('Cuina casolana') !== -1 || h1.indexOf('La nostra carta') !== -1 || h1.indexOf('Com funciona') !== -1) return 'va';
+    if (h1.indexOf('Cuisine maison') !== -1 || h1.indexOf('Notre carte') !== -1 || h1.indexOf('Comment ça marche') !== -1) return 'fr';
+    if (h1.indexOf('Homemade') !== -1 || h1.indexOf('Our menu') !== -1 || h1.indexOf('How it works') !== -1) return 'en';
+    return 'es';
+  }
+
   function syncRomanseLang(){
-    var raw = (typeof L !== 'undefined' ? L : (document.documentElement.lang || localStorage.getItem('lang') || 'es')).toLowerCase();
-    var lang = raw.indexOf('va') === 0 || raw.indexOf('ca') === 0 ? 'va' : raw.indexOf('fr') === 0 ? 'fr' : raw.indexOf('en') === 0 ? 'en' : 'es';
-    if (lang === __lastLang) return;
-    __lastLang = lang;
+    var lang = detectRomanseLang();
+    window.__romanseLang = lang;
 
     var T = {
+      es: {
+        s1: '1. Platos', s2: '2. Entrega', s3: '3. Pago',
+        prev: '← Anterior', next2: 'Siguiente: Entrega →', next3: 'Siguiente: Confirmar pago →',
+        payTit: 'Selecciona método de pago', localBtn: 'En el local', cardBtn: 'Tarjeta',
+        mailLbl: 'Tu correo electrónico (para enviarte la confirmación) *',
+        chatTit: 'Atención al Cliente · ROMANSE', chatPh: 'Escribe tu mensaje...', chatSend: 'Enviar',
+        c1: 'Horario y ubicación', c2: 'Cómo calentar', c3: 'Envío a domicilio', c4: 'Alérgenos',
+        privSum: 'Política de Privacidad (RGPD UE 2016/679 y LOPDGDD 3/2018)',
+        condSum: 'Condiciones de Compra, Pagos, Alérgenos y Desistimiento (TRLGDCU)'
+      },
       va: {
         s1: '1. Plats', s2: '2. Lliurament', s3: '3. Pagament',
         prev: '← Anterior', next2: 'Següent: Lliurament →', next3: 'Següent: Confirmar pagament →',
         payTit: 'Selecciona mètode de pagament', localBtn: 'Al local', cardBtn: 'Targeta',
         mailLbl: 'El teu correu electrònic (per a enviar-te la confirmació) *',
-        chatTit: 'Atenció al Client · ROMANSE', chatSub: 'En línia · El Carme, València',
-        chatPh: 'Escriu el teu missatge...', chatSend: 'Enviar',
+        chatTit: 'Atenció al Client · ROMANSE', chatPh: 'Escriu el teu missatge...', chatSend: 'Enviar',
         c1: 'Horari i ubicació', c2: 'Com calfar', c3: 'Enviament a domicili', c4: 'Al·lèrgens',
         privSum: 'Política de Privacitat (RGPD UE 2016/679 i LOPDGDD 3/2018)',
         condSum: 'Condicions de Compra, Pagaments, Al·lèrgens i Desistiment (TRLGDCU)'
@@ -1220,8 +1242,7 @@ document.addEventListener("click", function(e) {
         prev: '← Précédent', next2: 'Suivant : Livraison →', next3: 'Suivant : Confirmer le paiement →',
         payTit: 'Choisissez le mode de paiement', localBtn: 'Sur place', cardBtn: 'Carte',
         mailLbl: 'Votre e-mail (pour recevoir la confirmation) *',
-        chatTit: 'Service Client · ROMANSE', chatSub: 'En ligne · El Carmen, Valence',
-        chatPh: 'Écrivez votre message...', chatSend: 'Envoyer',
+        chatTit: 'Service Client · ROMANSE', chatPh: 'Écrivez votre message...', chatSend: 'Envoyer',
         c1: 'Horaires et adresse', c2: 'Comment réchauffer', c3: 'Livraison à domicile', c4: 'Allergènes',
         privSum: 'Politique de Confidentialité (RGPD UE 2016/679)',
         condSum: 'Conditions d’Achat, Paiements, Allergènes et Rétractation'
@@ -1231,16 +1252,14 @@ document.addEventListener("click", function(e) {
         prev: '← Back', next2: 'Next: Delivery →', next3: 'Next: Confirm payment →',
         payTit: 'Select payment method', localBtn: 'At store', cardBtn: 'Card',
         mailLbl: 'Your email (to receive order confirmation) *',
-        chatTit: 'Customer Support · ROMANSE', chatSub: 'Online · El Carmen, Valencia',
-        chatPh: 'Type your message...', chatSend: 'Send',
+        chatTit: 'Customer Support · ROMANSE', chatPh: 'Type your message...', chatSend: 'Send',
         c1: 'Hours & location', c2: 'How to reheat', c3: 'Home delivery', c4: 'Allergens',
         privSum: 'Privacy Policy (GDPR EU 2016/679)',
         condSum: 'Terms of Purchase, Payments, Allergens & Withdrawal'
       }
     };
 
-    if (lang === 'es') return;
-    var d = T[lang];
+    var d = T[lang] || T.es;
     var bar = document.getElementById('romanse-steps-bar');
     if (bar) {
       var sts = bar.querySelectorAll('[data-st]');
@@ -1250,7 +1269,9 @@ document.addEventListener("click", function(e) {
     }
     var pb = document.getElementById('romanse-prev-btn'); if (pb) pb.textContent = d.prev;
     var nb = document.getElementById('romanse-next-btn');
-    if (nb) nb.textContent = nb.textContent.indexOf('Entrega') !== -1 ? d.next2 : d.next3;
+    if (nb && nb.style.display !== 'none') {
+      nb.textContent = (pb && pb.style.display === 'none') ? d.next2 : d.next3;
+    }
 
     var mlbl = document.querySelector('label[for="romanse-cust-email"]'); if (mlbl) mlbl.textContent = d.mailLbl;
     var psec = document.getElementById('romanse-pay-section');
@@ -1277,7 +1298,8 @@ document.addEventListener("click", function(e) {
       if (qbs[3]) qbs[3].textContent = d.c4;
     }
   }
-  setInterval(syncRomanseLang, 400);
+  setInterval(syncRomanseLang, 350);
+
 
 })();
 </script>
