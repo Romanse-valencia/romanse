@@ -750,7 +750,7 @@ document.addEventListener("click", function(e) {
 
 </script>
 <!-- PIE DE PÁGINA LEGAL INTEGRADO (COLORES EXACTOS DE ROMANSE) -->
-<footer id="romanse-legal-footer" style="width:100%;background:#2b4c32;color:#f5f1e8;padding:24px 24px 96px;border-top:1px solid rgba(245,241,232,.15);font-size:13px;line-height:1.7;box-sizing:border-box;">
+<footer id="romanse-legal-footer" style="width:100%;background:#24402b;color:#f5f1e8;padding:12px 24px 96px;font-size:13px;line-height:1.7;box-sizing:border-box;">
   <div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:10px;color:#f5f1e8;">
     <div style="color:#f5f1e8;">
       <strong style="color:#f5f1e8;">AVISO LEGAL (LSSI-CE)</strong> · ROMANSE · Cocina casera para llevar · Calle de Dalt, 28, Barrio de El Carmen, Ciutat Vella, 46003 València · Contacto: <a href="mailto:inforomanse@gmail.com" style="color:#f5f1e8;text-decoration:underline;">inforomanse@gmail.com</a>. Precios con IVA incluido (10 % en comidas, aguas, refrescos y cerveza 0,0; 21 % en bebidas con alcohol). Prohibida la venta de alcohol a menores de 18 años y para llevar de 22:00 a 08:00 h (Normativa València).
@@ -862,6 +862,8 @@ document.addEventListener("click", function(e) {
       inp.value = '';
     }
   });
+var f1=document.querySelector('footer:not(#romanse-legal-footer)'),f2=document.getElementById('romanse-legal-footer');if(f1&&f2){var cs=getComputedStyle(f1);f2.style.backgroundColor=cs.backgroundColor;f2.style.color=cs.color;f2.style.borderTop='none';}
+
 })();
 
 </script>
