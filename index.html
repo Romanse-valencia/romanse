@@ -820,7 +820,39 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
       paySec.style.display = (step === 3) ? "block" : "none";
       btnRow.style.display = (step === 3) ? "" : "none";
 
-      var prevB = document.getElementById("romanse-prev-btn");
+            if (step === 3) {
+        var totalPlatos = 0;
+        if (typeof Q !== "undefined" && typeof D !== "undefined") {
+          Object.keys(Q).forEach(function(k){
+            var qn = Number(Q[k]) || 0;
+            if (qn > 0 && D[Number(k)] && D[Number(k)][2] !== "Bebidas") {
+              totalPlatos += qn;
+            }
+          });
+        }
+
+        var modSel = dlg.querySelector("#mod");
+        var esEnvioDom = modSel && (modSel.value.toLowerCase().indexOf("env") !== -1 || modSel.value.toLowerCase().indexOf("domicil") !== -1);
+        var btnLocal = paySec.querySelector('button[data-pay*="local"]');
+
+        if (btnLocal) {
+          if (totalPlatos >= 2 || esEnvioDom) {
+            btnLocal.style.display = "none";
+            if (window.__romansePayMethod && window.__romansePayMethod.indexOf("local") !== -1) {
+              var firstOnline = paySec.querySelector('button[data-pay="Tarjeta (Visa / Mastercard)"]');
+              if (firstOnline) firstOnline.click();
+            }
+            var infoBox = document.getElementById("romanse-pay-info");
+            if (infoBox) infoBox.innerHTML = esEnvioDom
+              ? '<strong>Prepago online obligatorio:</strong> Los envíos a domicilio con <strong>Glovo On-Demand</strong> requieren pago adelantado.'
+              : '<strong>Prepago online obligatorio (2 o más platos):</strong> Para pedidos de 2 o más platos es necesario confirmar el pago desde la web.';
+          } else {
+            btnLocal.style.display = "flex";
+          }
+        }
+      }
+
+var prevB = document.getElementById("romanse-prev-btn");
       var nextB = document.getElementById("romanse-next-btn");
       prevB.style.display = (step > 1) ? "block" : "none";
       if (step === 1) { nextB.style.display = "block"; nextB.textContent = "Siguiente: Entrega →"; }
