@@ -975,7 +975,23 @@ document.addEventListener("click", function(e) {
     });
     if (esPedidoWa) window.open(waHrefFinal, "_blank");
 
-    var destinoMail = clienteEmail ? "<strong>" + clienteEmail + "</strong> y a <strong>inforomanse@gmail.com</strong>" : "<strong>inforomanse@gmail.com</strong>";
+             var langT = window.__romanseLang || 'es';
+    var payLabel = metodoPago;
+    if (metodoPago.indexOf("local") !== -1) {
+      payLabel = langT === 'va' ? 'Pagament al local (Carrer de Dalt, 28)' : langT === 'fr' ? 'Paiement sur place (Calle de Dalt, 28)' : langT === 'en' ? 'Payment at store (Calle de Dalt, 28)' : 'Pagar en el local (Calle de Dalt, 28)';
+    } else if (metodoPago.indexOf("Tarjeta") !== -1) {
+      payLabel = langT === 'va' ? 'Targeta (Visa / Mastercard)' : langT === 'fr' ? 'Carte bancaire (Visa / Mastercard)' : langT === 'en' ? 'Card (Visa / Mastercard)' : 'Tarjeta (Visa / Mastercard)';
+    }
+
+    var tkTxt = {
+      es: { top: 'PEDIDO CONFIRMADO · ROMANSE', num: 'Nº de Pedido: ', desc: 'Comanda enviada a cocina y copia de confirmación enviada a ', mp: 'Método de pago:', tot: 'Total pedido', ok: 'Entendido' },
+      va: { top: 'COMANDA CONFIRMADA · ROMANSE', num: 'Núm. de Comanda: ', desc: 'Comanda enviada a cuina i còpia de confirmació enviada a ', mp: 'Mètode de pagament:', tot: 'Total comanda', ok: 'Entesos' },
+      fr: { top: 'COMMANDE CONFIRMÉE · ROMANSE', num: 'N° de commande : ', desc: 'Commande envoyée en cuisine et copie de confirmation envoyée à ', mp: 'Mode de paiement :', tot: 'Total commande', ok: 'Compris' },
+      en: { top: 'ORDER CONFIRMED · ROMANSE', num: 'Order No.: ', desc: 'Order sent to kitchen and confirmation copy sent to ', mp: 'Payment method:', tot: 'Order total', ok: 'Got it' }
+    }[langT] || { top: 'PEDIDO CONFIRMADO · ROMANSE', num: 'Nº de Pedido: ', desc: 'Comanda enviada a cocina y copia de confirmación enviada a ', mp: 'Método de pago:', tot: 'Total pedido', ok: 'Entendido' };
+
+    var yWord = langT === 'va' ? ' i a ' : langT === 'fr' ? ' et à ' : langT === 'en' ? ' and ' : ' y a ';
+    var destinoMail = clienteEmail ? "<strong>" + clienteEmail + "</strong>" + yWord + "<strong>inforomanse@gmail.com</strong>" : "<strong>inforomanse@gmail.com</strong>";
     var prev = document.getElementById("romanse-ticket-modal");
     if (prev) prev.remove();
     var m = document.createElement("div");
@@ -983,20 +999,21 @@ document.addEventListener("click", function(e) {
     m.style.cssText = "position:fixed;inset:0;background:rgba(20,36,25,.65);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
     m.innerHTML = '<div style="background:#f5f1e8;border:1px solid #d5cec2;border-radius:18px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3);">' +
       '<div style="background:#2b4c32;color:#f5f1e8;padding:18px 20px;">' +
-        '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;">Pedido confirmado · ROMANSE</div>' +
-        '<div style="font-size:22px;font-weight:700;margin-top:4px;">Nº de Pedido: ' + codigoRecogida + '</div>' +
+        '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;">' + tkTxt.top + '</div>' +
+        '<div style="font-size:22px;font-weight:700;margin-top:4px;">' + tkTxt.num + codigoRecogida + '</div>' +
       '</div>' +
       '<div style="padding:18px 20px;color:#1e2b22;font-size:14px;line-height:1.6;">' +
-        '<p style="margin:0 0 10px;">Comanda enviada a cocina y copia de confirmación enviada a ' + destinoMail + '.</p>' +
+        '<p style="margin:0 0 10px;">' + tkTxt.desc + destinoMail + '.</p>' +
         '<div style="background:#ffffff;border:1px solid #e2dbd0;border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;">' +
           resumenLineas.join("<br>") +
-          '<div style="border-top:1px solid #e2dbd0;margin-top:8px;padding-top:8px;font-size:12.5px;color:#4a453e;"><strong>Método de pago:</strong> ' + metodoPago + '</div>' +
-          '<div style="border-top:1px solid #d5cec2;margin-top:8px;padding-top:8px;font-weight:700;display:flex;justify-content:space-between;font-size:15px;"><span>Total pedido</span><span>' + totalEuros.toFixed(2).replace(".", ",") + ' €</span></div>' +
+          '<div style="border-top:1px solid #e2dbd0;margin-top:8px;padding-top:8px;font-size:12.5px;color:#4a453e;"><strong>' + tkTxt.mp + '</strong> ' + payLabel + '</div>' +
+          '<div style="border-top:1px solid #d5cec2;margin-top:8px;padding-top:8px;font-weight:700;display:flex;justify-content:space-between;font-size:15px;"><span>' + tkTxt.tot + '</span><span>' + totalEuros.toFixed(2).replace(".", ",") + ' €</span></div>' +
         '</div>' +
-        '<button type="button" onclick="document.getElementById(\'romanse-ticket-modal\').remove();" style="width:100%;background:#2b4c32;color:#f5f1e8;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;">Entendido</button>' +
+        '<button type="button" onclick="document.getElementById(\'romanse-ticket-modal\').remove();" style="width:100%;background:#2b4c32;color:#f5f1e8;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;">' + tkTxt.ok + '</button>' +
       '</div>' +
     '</div>';
     document.body.appendChild(m);
+
   }
 
   if (metodoPago.indexOf("local") !== -1) {
