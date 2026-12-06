@@ -322,7 +322,8 @@ details.bev summary{padding:12px 14px;cursor:pointer;font-weight:500}
 <label>Packaging de vapor<select id="vap"><option value="0">No</option><option value="1">Sí, packaging de vapor (+1 €)</option></select></label>
 <p class="small">Elegir el packaging de vapor supone 1 € más en el precio final.</p>
 <label>Comentarios o alérgenos<textarea id="cm" rows="2"></textarea></label>
-<div class="acts"><a class="btn main" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn" id="ml">Enviar por correo</a></div>
+<div class="acts"><a class="btn main" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn main" id="ml">Enviar por correo</a>
+</div>
 <p class="small" id="cfgNote"></p>
 <p class="small">Por ahora el pago se realiza al recoger el pedido.</p>
 </div></dialog>
@@ -658,16 +659,18 @@ document.addEventListener("click", function(e) {
 
   var codigoRecogida = "ROM-" + Math.floor(100 + Math.random() * 900);
   var items = [];
+  var resumenLineas = [];
   var totalEuros = 0;
   var packVapor = document.getElementById("vapor") && document.getElementById("vapor").checked ? "Sí" : "No";
 
-  // 1. Intentar leer del carrito interno Q / D
   if (typeof Q !== "undefined" && typeof D !== "undefined") {
     Object.keys(Q).forEach(function(k) {
       var qty = Number(Q[k]) || 0;
       var prod = D[Number(k)];
       if (qty > 0 && prod) {
-        totalEuros += (Number(prod[3]) || 0) * qty;
+        var sub = (Number(prod[3]) || 0) * qty;
+        totalEuros += sub;
+        resumenLineas.push(qty + "x " + prod[0] + " (" + sub.toFixed(2).replace(".", ",") + " €)");
         items.push({
           nombre: prod[0],
           cantidad: qty,
@@ -677,37 +680,10 @@ document.addEventListener("click", function(e) {
     });
   }
 
-  // 2. Respaldo: leer el texto del enlace WhatsApp/Correo o del carrito en pantalla
-  var texto = "";
-  if (href.indexOf("text=") !== -1) texto = decodeURIComponent(href.split("text=")[1].split("&")[0]);
-  else if (href.indexOf("body=") !== -1) texto = decodeURIComponent(href.split("body=")[1].split("&")[0]);
-  else if (document.getElementById("ordList")) texto = document.getElementById("ordList").innerText;
-
-  if (items.length === 0 && texto) {
-    texto.split("\n").forEach(function(linea) {
-      var m = linea.trim().match(/^(\d+)\s*[x×]\s*(.+?)(?:\s*\(([\d,.]+)\s*€\))?$/i);
-      if (m) {
-        var cant = parseInt(m[1], 10) || 1;
-        var nom = m[2].trim();
-        var sub = m[3] ? parseFloat(m[3].replace(",", ".")) : 0;
-        totalEuros += sub;
-        items.push({ nombre: nom, cantidad: cant, vapor: packVapor });
-      }
-    });
-  }
-
-  if (items.length === 0) {
-    items.push({ nombre: "Pedido Web (" + (texto ? texto.slice(0, 60) : "Sin detalle") + ")", cantidad: 1, vapor: packVapor });
-  }
-  if (packVapor === "Sí" && totalEuros > 0) totalEuros += 1;
-
-  // Añadir código ROM-XXX al enlace de WhatsApp / Email
-  if (href.indexOf("text=") !== -1 && href.indexOf("ROM-") === -1) {
-    var p1 = href.split("text=");
-    el.setAttribute("href", p1[0] + "text=" + encodeURIComponent("Nº Pedido: " + codigoRecogida + "\n") + p1[1]);
-  } else if (href.indexOf("body=") !== -1 && href.indexOf("ROM-") === -1) {
-    var p2 = href.split("body=");
-    el.setAttribute("href", p2[0] + "body=" + encodeURIComponent("Nº Pedido: " + codigoRecogida + "\n") + p2[1]);
+  if (items.length === 0) return;
+  if (packVapor === "Sí") {
+    totalEuros += 1;
+    resumenLineas.push("1x Packaging de vapor (1,00 €)");
   }
 
   var dir = document.getElementById("ad") ? document.getElementById("ad").value.trim() : "";
@@ -720,60 +696,149 @@ document.addEventListener("click", function(e) {
     keepalive: true,
     body: JSON.stringify({
       id_ticket: codigoRecogida,
-      canal: "Web Propia",
+      canal: esPedidoMail ? "Web Propia (Email)" : "Web Propia (WhatsApp)",
       total: Number(totalEuros.toFixed(2)),
       notas: notas,
       items: items
     })
   });
+
+  if (esPedidoWa) {
+    if (href.indexOf("text=") !== -1 && href.indexOf("ROM-") === -1) {
+      var p1 = href.split("text=");
+      el.setAttribute("href", p1[0] + "text=" + encodeURIComponent("Nº Pedido: " + codigoRecogida + "\n") + p1[1]);
+    }
+  } else if (esPedidoMail) {
+    e.preventDefault();
+    var prev = document.getElementById("romanse-ticket-modal");
+    if (prev) prev.remove();
+    var m = document.createElement("div");
+    m.id = "romanse-ticket-modal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(20,36,25,.6);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;";
+    m.innerHTML = '<div style="background:#fcfaf6;border:1px solid #d5cec2;border-radius:18px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3);">' +
+      '<div style="background:#264631;color:#ffffff;padding:18px 20px;">' +
+        '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cfe0d4;">Pedido confirmado · ROMANSE</div>' +
+        '<div style="font-size:22px;font-weight:700;margin-top:4px;">Nº de Pedido: ' + codigoRecogida + '</div>' +
+      '</div>' +
+      '<div style="padding:18px 20px;color:#1e2b22;font-size:14px;line-height:1.6;">' +
+        '<p style="margin:0 0 10px;">Hemos registrado tu comanda y enviado el comprobante a <strong>inforomanse@gmail.com</strong>. Muestra este código al recoger tu pedido en <strong>Calle de Dalt, 28 (El Carmen)</strong>:</p>' +
+        '<div style="background:#f3efe7;border:1px solid #e2dbd0;border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;">' +
+          resumenLineas.join("<br>") +
+          '<div style="border-top:1px solid #d5cec2;margin-top:8px;padding-top:8px;font-weight:700;display:flex;justify-content:space-between;"><span>Total a pagar al recoger</span><span>' + totalEuros.toFixed(2).replace(".", ",") + ' €</span></div>' +
+        '</div>' +
+        '<button type="button" onclick="document.getElementById(\'romanse-ticket-modal\').remove();" style="width:100%;background:#264631;color:#ffffff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;">Entendido</button>' +
+      '</div>' +
+    '</div>';
+    document.body.appendChild(m);
+  }
 }, true);
 
 
+
 </script>
-<!-- BLOQUE LEGAL Y ASISTENTE VIRTUAL ROMANSE -->
-<footer style="max-width:960px;margin:40px auto 90px;padding:24px 20px;border-top:1px solid #e5e0d8;font-size:13px;color:#5c564e;line-height:1.6;">
-  <div style="margin-bottom:10px;">
-    <strong>AVISO LEGAL (LSSI-CE):</strong> ROMANSE · Cocina casera para llevar · C/ de Dalt, 28, Ciutat Vella, 46003 València · Contacto: <a href="mailto:romanse.valencia@gmail.com" style="color:#2d5a3c;">romanse.valencia@gmail.com</a>. Precios con IVA incluido (10 % en comidas, aguas, refrescos y cerveza 0,0; 21 % en bebidas con alcohol). Prohibida la venta de alcohol a menores de 18 años y para llevar de 22:00 a 08:00 h (Normativa València).
-  </div>
-  <details style="margin-bottom:8px;cursor:pointer;">
-    <summary style="font-weight:600;color:#2d5a3c;">Política de Privacidad (RGPD / LOPDGDD 3/2018)</summary>
-    <p style="margin:6px 0 0;">Los datos facilitados al realizar un pedido (nombre, dirección y hora de entrega o recogida) se tratan exclusivamente para gestionar y entregar su comanda, sin cesión a terceros con fines comerciales.</p>
-  </details>
-  <div>
-    <strong>Almacenamiento técnico:</strong> Esta web utiliza únicamente almacenamiento local técnico (localStorage) para recordar el idioma seleccionado, sin cookies publicitarias ni de seguimiento.
+<!-- PIE DE PÁGINA LEGAL INTEGRADO (ESTÉTICA ROMANSE) -->
+<footer id="romanse-legal-footer" style="width:100%;background:#264631;color:#f4efe6;padding:32px 24px 100px;border-top:1px solid rgba(244,239,230,.15);font-size:13px;line-height:1.7;box-sizing:border-box;">
+  <div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:12px;">
+    <div style="color:#f4efe6;">
+      <strong style="color:#ffffff;letter-spacing:.03em;">AVISO LEGAL (LSSI-CE)</strong> · ROMANSE · Cocina casera para llevar · Calle de Dalt, 28, Barrio de El Carmen, Ciutat Vella, 46003 València · Contacto: <a href="mailto:inforomanse@gmail.com" style="color:#ffffff;text-decoration:underline;">inforomanse@gmail.com</a>. Precios con IVA incluido (10 % en comidas, aguas, refrescos y cerveza 0,0; 21 % en bebidas con alcohol). Prohibida la venta de alcohol a menores de 18 años y para llevar de 22:00 a 08:00 h (Normativa València).
+    </div>
+    <details style="cursor:pointer;color:#f4efe6;">
+      <summary style="font-weight:600;color:#ffffff;">Política de Privacidad (RGPD / LOPDGDD 3/2018)</summary>
+      <p style="margin:8px 0 0;color:#e8e1d5;max-width:860px;">Los datos facilitados al realizar un pedido (nombre, dirección y hora de entrega o recogida) se tratan exclusivamente para gestionar y entregar su comanda, sin cesión a terceros con fines comerciales.</p>
+    </details>
+    <div style="color:#e8e1d5;">
+      <strong style="color:#ffffff;">Almacenamiento técnico:</strong> Esta web utiliza únicamente almacenamiento local técnico (localStorage) para recordar el idioma seleccionado, sin cookies publicitarias ni de seguimiento.
+    </div>
   </div>
 </footer>
 
-<div id="romanse-faq-wrap" style="position:fixed;bottom:18px;left:18px;z-index:9999;font-family:inherit;">
-  <button type="button" onclick="var p=document.getElementById('romanse-faq-box');p.style.display=p.style.display==='none'?'block':'none';" style="background:#2d5a3c;color:#fff;border:none;border-radius:999px;padding:11px 18px;font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);">
-    💬 ¿Dudas? Te ayudamos
-  </button>
-  <div id="romanse-faq-box" style="display:none;width:320px;max-width:88vw;background:#fff;border:1px solid #dfd8ce;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.22);margin-top:10px;overflow:hidden;">
-    <div style="background:#2d5a3c;color:#fff;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;">
-      <span>Asistente ROMANSE · El Carmen</span>
-      <span onclick="document.getElementById('romanse-faq-box').style.display='none';" style="cursor:pointer;font-size:18px;line-height:1;">×</span>
+<!-- CHAT DE ATENCIÓN AL CLIENTE ROMANSE (REDONDEL, SIN EMOTICONOS, CONVERSACIONAL) -->
+<div id="romanse-chat-wrap" style="position:fixed;bottom:22px;left:22px;z-index:9999;display:flex;flex-direction:column;align-items:flex-start;font-family:inherit;">
+  <div id="romanse-chat-win" style="display:none;width:340px;max-width:90vw;background:#fcfaf6;border:1px solid #d5cec2;border-radius:18px;box-shadow:0 16px 40px rgba(20,36,25,.26);margin-bottom:12px;overflow:hidden;">
+    <div style="background:#264631;color:#f4efe6;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:600;font-size:15px;color:#ffffff;">Atención al Cliente · ROMANSE</div>
+        <div style="font-size:12px;color:#cfe0d4;display:flex;align-items:center;gap:6px;margin-top:2px;">
+          <span style="width:7px;height:7px;background:#6ee798;border-radius:50%;display:inline-block;"></span> En línea · El Carmen, València
+        </div>
+      </div>
+      <button type="button" onclick="romanseToggleChat()" aria-label="Cerrar chat" style="background:none;border:none;color:#f4efe6;font-size:22px;cursor:pointer;line-height:1;padding:0 4px;">×</button>
     </div>
-    <div style="padding:12px;display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;">
-      <input type="text" id="romanse-faq-in" placeholder="Escribe tu duda (ej. horario, gluten, envío)..." oninput="romanseFaqBuscar(this.value)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cfc7bb;border-radius:8px;font-size:13px;margin-bottom:4px;">
-      <button type="button" onclick="romanseFaqSet('📍 <strong>C/ de Dalt, 28</strong> (Barrio del Carmen, 46003 València). Comidas y cenas. Venta de alcohol para llevar bloqueada de 22:00 a 08:00 h.')" style="text-align:left;background:#f7f4ef;border:1px solid #e5dfd5;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;">📍 ¿Dónde estáis y cuál es el horario?</button>
-      <button type="button" onclick="romanseFaqSet('♨️ Platos refrigerados listos para calentar en <strong>2,5–3 min en microondas</strong> o <strong>10 min en horno</strong> (disponible Packaging de vapor +1 €).')" style="text-align:left;background:#f7f4ef;border:1px solid #e5dfd5;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;">♨️ ¿Cómo se calientan los platos?</button>
-      <button type="button" onclick="romanseFaqSet('🛵 Recogida en local (C/ de Dalt, 28) y reparto en València ciudad por nuestra web, Glovo y Uber Eats.')" style="text-align:left;background:#f7f4ef;border:1px solid #e5dfd5;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;">🛵 ¿Hacéis reparto a domicilio?</button>
-      <button type="button" onclick="romanseFaqSet('🌾 Usa los filtros superiores de la carta para ocultar cualquiera de los <strong>14 alérgenos</strong> o consulta la ficha nutricional de cada plato.')" style="text-align:left;background:#f7f4ef;border:1px solid #e5dfd5;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;">🌾 ¿Tenéis opciones sin gluten o alérgenos?</button>
-      <div id="romanse-faq-ans" style="margin-top:6px;padding:10px;background:#eef5f0;border-radius:8px;font-size:13px;color:#233329;">Elige una consulta o escribe arriba para ver la respuesta al instante.</div>
+
+    <div id="romanse-chat-msgs" style="padding:14px;height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#f7f3eb;font-size:13.5px;line-height:1.5;">
+      <div style="align-self:flex-start;background:#ffffff;color:#1e2b22;padding:10px 13px;border-radius:14px 14px 14px 4px;border:1px solid #e4ddd2;max-width:85%;">
+        Hola, bienvenido a <strong>ROMANSE</strong>. ¿En qué podemos ayudarte hoy con tu pedido o nuestra carta?
+      </div>
     </div>
+
+    <div style="padding:8px 12px;background:#fcfaf6;border-top:1px solid #e8e1d5;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;">
+      <button type="button" onclick="romanseSendUser('Horario y ubicación')" style="background:#efeae0;border:1px solid #dcd4c6;border-radius:999px;padding:5px 11px;font-size:12px;color:#264631;cursor:pointer;">Horario y ubicación</button>
+      <button type="button" onclick="romanseSendUser('Cómo calentar los platos')" style="background:#efeae0;border:1px solid #dcd4c6;border-radius:999px;padding:5px 11px;font-size:12px;color:#264631;cursor:pointer;">Cómo calentar</button>
+      <button type="button" onclick="romanseSendUser('Envío a domicilio')" style="background:#efeae0;border:1px solid #dcd4c6;border-radius:999px;padding:5px 11px;font-size:12px;color:#264631;cursor:pointer;">Envío a domicilio</button>
+      <button type="button" onclick="romanseSendUser('Alérgenos y gluten')" style="background:#efeae0;border:1px solid #dcd4c6;border-radius:999px;padding:5px 11px;font-size:12px;color:#264631;cursor:pointer;">Alérgenos</button>
+    </div>
+
+    <form onsubmit="event.preventDefault();var inp=document.getElementById('romanse-chat-in');if(inp.value.trim()){romanseSendUser(inp.value.trim());inp.value='';}" style="display:flex;padding:10px 12px;background:#ffffff;border-top:1px solid #e4ddd2;gap:8px;">
+      <input type="text" id="romanse-chat-in" placeholder="Escribe tu mensaje..." style="flex:1;border:1px solid #d5cec2;border-radius:999px;padding:8px 14px;font-size:13px;outline:none;color:#1e2b22;background:#fcfaf6;">
+      <button type="submit" style="background:#264631;color:#ffffff;border:none;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;">Enviar</button>
+    </form>
   </div>
+
+  <button type="button" onclick="romanseToggleChat()" aria-label="Abrir atención al cliente" style="width:56px;height:56px;border-radius:50%;background:#264631;color:#f4efe6;border:2px solid rgba(244,239,230,.28);box-shadow:0 8px 22px rgba(20,36,25,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+  </button>
 </div>
+
 <script>
-function romanseFaqSet(h){var a=document.getElementById('romanse-faq-ans');if(a)a.innerHTML=h;}
-function romanseFaqBuscar(q){
-  q=(q||'').toLowerCase();
-  if(!q){romanseFaqSet('Elige una consulta o escribe arriba para ver la respuesta al instante.');return;}
-  if(q.indexOf('hora')!==-1||q.indexOf('abier')!==-1||q.indexOf('cerr')!==-1||q.indexOf('donde')!==-1||q.indexOf('dónde')!==-1||q.indexOf('direc')!==-1){romanseFaqSet('📍 Estamos en <strong>C/ de Dalt, 28</strong> (El Carmen, València). Comidas y cenas; venta de alcohol para llevar cortada de 22:00 a 08:00 h.');}
-  else if(q.indexOf('calent')!==-1||q.indexOf('micro')!==-1||q.indexOf('horno')!==-1||q.indexOf('vapor')!==-1){romanseFaqSet('♨️ Calienta <strong>2,5–3 min en microondas</strong> o <strong>10 min en horno</strong>. Puedes añadir Packaging de vapor (+1 €) en tu pedido.');}
-  else if(q.indexOf('envi')!==-1||q.indexOf('enví')!==-1||q.indexOf('domicil')!==-1||q.indexOf('repart')!==-1||q.indexOf('glovo')!==-1){romanseFaqSet('🛵 Recogida en C/ de Dalt, 28 y entrega a domicilio en València ciudad desde la web, Glovo y Uber Eats.');}
-  else if(q.indexOf('gluten')!==-1||q.indexOf('alerg')!==-1||q.indexOf('alérg')!==-1||q.indexOf('lactosa')!==-1||q.indexOf('vegano')!==-1){romanseFaqSet('🌾 Filtra los <strong>14 alérgenos</strong> directamente en la parte superior de la carta o revisa la tabla nutricional de cada plato.');}
-  else if(q.indexOf('cervez')!==-1||q.indexOf('alcohol')!==-1||q.indexOf('bebida')!==-1){romanseFaqSet('🍺 Disponemos de aguas, refrescos y cervezas (incl. Estrella Galicia 0,0). Por normativa de València, las cervezas con alcohol no se venden para llevar de 22:00 a 08:00 h.');}
-  else{romanseFaqSet('💬 Puedes enviarnos tu consulta directa pulsando <strong>Enviar por WhatsApp</strong> o escribiendo a <strong>romanse.valencia@gmail.com</strong>.');}
+function romanseToggleChat(){
+  var w=document.getElementById('romanse-chat-win');
+  if(w) w.style.display=(w.style.display==='none'||!w.style.display)?'block':'none';
+}
+function romanseAddMsg(html,isUser){
+  var box=document.getElementById('romanse-chat-msgs');
+  if(!box) return;
+  var d=document.createElement('div');
+  d.style.cssText=isUser
+    ? 'align-self:flex-end;background:#264631;color:#ffffff;padding:10px 13px;border-radius:14px 14px 4px 14px;max-width:82%;'
+    : 'align-self:flex-start;background:#ffffff;color:#1e2b22;padding:10px 13px;border-radius:14px 14px 14px 4px;border:1px solid #e4ddd2;max-width:85%;';
+  d.innerHTML=html;
+  box.appendChild(d);
+  box.scrollTop=box.scrollHeight;
+  return d;
+}
+function romanseReply(txt){
+  var q=(txt||'').toLowerCase();
+  if(q.indexOf('hola')!==-1||q.indexOf('buenas')!==-1){
+    return 'Hola, encantados de saludarte. Puedes preguntarme por nuestros horarios, reparto en València, alérgenos o cómo calentar los platos.';
+  }
+  if(q.indexOf('hora')!==-1||q.indexOf('abier')!==-1||q.indexOf('cerr')!==-1||q.indexOf('donde')!==-1||q.indexOf('dónde')!==-1||q.indexOf('ubic')!==-1||q.indexOf('direc')!==-1){
+    return 'Estamos en <strong>Calle de Dalt, 28</strong> (Barrio de El Carmen, Ciutat Vella, València). Abrimos de <strong>miércoles a domingo</strong>: comidas de <strong>12:30 a 15:30</strong> y cenas de <strong>20:00 a 23:30</strong> (lunes y martes cerrado). Por normativa municipal, la venta de alcohol para llevar se bloquea a partir de las 22:00 h.';
+  }
+  if(q.indexOf('calent')!==-1||q.indexOf('micro')!==-1||q.indexOf('horno')!==-1||q.indexOf('vapor')!==-1||q.indexOf('prepar')!==-1){
+    return 'Cada plato va etiquetado con instrucciones sencillas para regenerarlo en pocos minutos, sin complicaciones y sin microondas. Si lo deseas, puedes añadir el <strong>Packaging de vapor (+1 €)</strong> al tramitar tu pedido.';
+  }
+  if(q.indexOf('envi')!==-1||q.indexOf('enví')!==-1||q.indexOf('domicil')!==-1||q.indexOf('repart')!==-1||q.indexOf('glovo')!==-1||q.indexOf('uber')!==-1){
+    return 'Ofrecemos recogida directa en nuestro local de Calle de Dalt, 28 y reparto a domicilio en València ciudad a través de esta web, Glovo y Uber Eats.';
+  }
+  if(q.indexOf('gluten')!==-1||q.indexOf('alerg')!==-1||q.indexOf('alérg')!==-1||q.indexOf('lactosa')!==-1||q.indexOf('intoler')!==-1){
+    return 'Controlamos los <strong>14 alérgenos</strong> en todas nuestras elaboraciones. Puedes filtrarlos directamente en la parte superior de la carta o abrir la ficha nutricional de cada plato.';
+  }
+  if(q.indexOf('cervez')!==-1||q.indexOf('alcohol')!==-1||q.indexOf('bebida')!==-1){
+    return 'Disponemos de agua mineral Aquabona, refrescos y cervezas (incluida Estrella Galicia 0,0). De 22:00 a 08:00 h las cervezas con alcohol quedan desactivadas para llevar según la ordenanza de València.';
+  }
+  if(q.indexOf('pago')!==-1||q.indexOf('pagar')!==-1||q.indexOf('tarjeta')!==-1||q.indexOf('efectivo')!==-1){
+    return 'Actualmente el pago se realiza cómodamente al recoger el pedido en el local o en el momento de la entrega.';
+  }
+  return 'Para gestionar una consulta específica sobre tu pedido, puedes pulsar <strong>Enviar por WhatsApp</strong> en tu carrito o escribirnos a <strong>inforomanse@gmail.com</strong>.';
+}
+function romanseSendUser(txt){
+  romanseAddMsg(txt,true);
+  var typing=romanseAddMsg('<span style="color:#7a7267;font-style:italic;">Escribiendo...</span>',false);
+  setTimeout(function(){
+    if(typing) typing.innerHTML=romanseReply(txt);
+    var box=document.getElementById('romanse-chat-msgs');
+    if(box) box.scrollTop=box.scrollHeight;
+  },450);
 }
 </script>
 </body>
