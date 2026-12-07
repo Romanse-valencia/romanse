@@ -1594,23 +1594,28 @@ document.addEventListener("click", function(e) {
 })();
   document.documentElement.style.visibility = 'visible';
   setTimeout(function(){ document.documentElement.style.visibility = 'visible'; }, 120);
-function ajustarChatBar(){
+  function ajustarChatBar(){
     var chat = document.getElementById('romanse-chat-wrap');
     if (!chat) return;
-    var bar = document.getElementById('bar') || document.querySelector('.bar, [class*="cart-bar"], [id*="cart"]');
     var visible = false;
-    if (bar) {
-      var st = window.getComputedStyle(bar);
-      visible = st.display !== 'none' && st.visibility !== 'hidden' && bar.offsetHeight > 0;
+    var nodes = document.querySelectorAll('div, aside, section');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.id === 'romanse-chat-wrap' || chat.contains(el)) continue;
+      var r = el.getBoundingClientRect();
+      if (r.height > 30 && r.height < 110 && r.bottom >= window.innerHeight - 10 && r.width > window.innerWidth * 0.6) {
+        var st = window.getComputedStyle(el);
+        if (st.position === 'fixed' && st.display !== 'none' && st.visibility !== 'hidden') {
+          visible = true;
+          break;
+        }
+      }
     }
-    if (!visible && typeof Q !== 'undefined') {
-      Object.keys(Q).forEach(function(k){ if (Number(Q[k]) > 0) visible = true; });
-    }
-    chat.style.transition = 'none';
-    chat.style.bottom = visible ? '86px' : '22px';
+    chat.style.setProperty('transition', 'none', 'important');
+    chat.style.setProperty('bottom', visible ? '86px' : '22px', 'important');
   }
-  document.addEventListener('click', function(){ setTimeout(ajustarChatBar, 10); });
-  setInterval(ajustarChatBar, 150);
+  document.addEventListener('click', function(){ setTimeout(ajustarChatBar, 5); }, true);
+  setInterval(ajustarChatBar, 100);
   ajustarChatBar();
 
 </script>
