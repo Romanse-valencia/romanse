@@ -1357,10 +1357,23 @@ document.addEventListener("click", function(e) {
     return 'rFallback';
   }
 
+    function getChipKeyByText(txt){
+    var s = (txt || '').trim();
+    var keys = ['cHours', 'cReheat', 'cDelivery', 'cAllergens'];
+    var langs = ['es', 'va', 'fr', 'en'];
+    for (var i = 0; i < keys.length; i++) {
+      for (var j = 0; j < langs.length; j++) {
+        if (CHAT_I18N[langs[j]][keys[i]] === s) return keys[i];
+      }
+    }
+    return null;
+  }
+
   function sendUser(txt, chipKey){
     var t = CHAT_I18N[getLang()];
     var rKey = getReplyKey(txt);
-    addMsg(txt, true, chipKey ? { chipKey: chipKey } : null);
+    var cKey = chipKey || getChipKeyByText(txt);
+    addMsg(txt, true, cKey ? { chipKey: cKey } : null);
     var typing = addMsg('<span style="color:#7a7267;font-style:italic;">' + t.typing + '</span>', false);
     setTimeout(function(){
       if(typing) {
@@ -1389,13 +1402,21 @@ document.addEventListener("click", function(e) {
     });
   };
 
+  document.addEventListener('click', function(e){
+    var target = e.target;
+    if (target && target.closest && target.closest('button, a, [data-lang]')) {
+      setTimeout(syncChatLang, 30);
+      setTimeout(syncChatLang, 180);
+    }
+  });
+
   if(btn) btn.addEventListener('click', toggleChat);
   if(closeBtn) closeBtn.addEventListener('click', toggleChat);
   if(chips) chips.addEventListener('click', function(e){
     var b = e.target.closest('button[data-q]');
     if(b) {
       var chipMap = { 'chip-hours': 'cHours', 'chip-reheat': 'cReheat', 'chip-delivery': 'cDelivery', 'chip-allergens': 'cAllergens' };
-      sendUser(b.getAttribute('data-q'), chipMap[b.id] || null);
+      sendUser(b.textContent.trim() || b.getAttribute('data-q'), chipMap[b.id] || null);
     }
   });
   if(form) form.addEventListener('submit', function(e){
