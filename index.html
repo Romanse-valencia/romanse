@@ -1157,38 +1157,39 @@ document.addEventListener("click", function(e) {
 </footer>
 
 <!-- CHAT DE ATENCIÓN AL CLIENTE ROMANSE -->
-<div id="romanse-chat-wrap" style="position:fixed;bottom:22px;left:22px;z-index:2147483647;display:flex;flex-direction:column;align-items:flex-start;font-family:inherit;opacity:0.9;">
-  <div id="romanse-chat-win" style="display:none;width:340px;max-width:90vw;background:#f5f1e8;border:1px solid #d5cec2;border-radius:18px;box-shadow:0 16px 40px rgba(20,36,25,.28);margin-bottom:12px;overflow:hidden;">
+<div id="romanse-chat-wrap" style="position:fixed;bottom:22px;left:22px;z-index:2147483647;display:flex;flex-direction:column;align-items:flex-start;font-family:inherit;">
+  <div id="romanse-chat-win" style="display:none;width:340px;max-width:90vw;background:#f5f1e8;border:1px solid #d5cec2;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.18);overflow:hidden;margin-bottom:12px;">
     <div style="background:#2b4c32;color:#f5f1e8;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;">
       <div>
-        <div style="font-weight:600;font-size:15px;color:#f5f1e8;">Atención al Cliente · ROMANSE</div>
+        <div id="romanse-chat-title" style="font-weight:600;font-size:15px;color:#f5f1e8;">Atención al Cliente · ROMANSE</div>
         <div style="font-size:12px;color:#f5f1e8;opacity:.85;display:flex;align-items:center;gap:6px;margin-top:2px;">
-          <span style="width:7px;height:7px;background:#6ee798;border-radius:50%;display:inline-block;"></span> En línea · El Carmen, València
+          <span style="width:7px;height:7px;background:#6ee798;border-radius:50%;display:inline-block;"></span>
+          <span id="romanse-chat-status">En línea · El Carmen, València</span>
         </div>
       </div>
-      <button type="button" id="romanse-chat-close" style="background:none;border:none;color:#f5f1e8;font-size:22px;cursor:pointer;line-height:1;padding:0 4px;">×</button>
+      <button type="button" id="romanse-chat-close" aria-label="Cerrar" style="background:transparent;border:none;color:#f5f1e8;font-size:20px;cursor:pointer;line-height:1;">&times;</button>
     </div>
 
-    <div id="romanse-chat-msgs" style="padding:14px;height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#f7f3eb;font-size:13.5px;line-height:1.5;">
-      <div style="align-self:flex-start;background:#ffffff;color:#1e2b22;padding:10px 13px;border-radius:14px 14px 14px 4px;border:1px solid #e4ddd2;max-width:85%;">
+    <div id="romanse-chat-msgs" style="padding:14px;height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.45;color:#1e2b22;">
+      <div id="romanse-chat-welcome" style="align-self:flex-start;background:#ffffff;color:#1e2b22;padding:10px 13px;border-radius:14px 14px 14px 4px;border:1px solid #e4ddd2;max-width:85%;">
         Hola, bienvenido a <strong>ROMANSE</strong>. ¿En qué podemos ayudarte hoy con tu pedido o nuestra carta?
       </div>
     </div>
 
-    <div id="romanse-chat-chips" style="padding:8px 12px;background:#f5f1e8;border-top:1px solid #e8e1d5;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;">
-      <button type="button" data-q="Horario y ubicación" style="background:#efeae0;border:1px solid #dcd4c6;border-radius:999px;padding:5px 11px;font-size:12px;color:#2b4c32;cursor:pointer;">Horario y ubicación</button>
-      <button type="button" data-q="Cómo regenerar los platos" style="background:#efeae0;border:1px solid #dcd4c6;border-radius:999px;padding:5px 11px;font-size:12px;color:#2b4c32;cursor:pointer;">Cómo calentar</button>
-      <button type="button" data-q="Envío a domicilio" style="background:#efeae0;border:1px solid #dcd4c6;border-radius:999px;padding:5px 11px;font-size:12px;color:#2b4c32;cursor:pointer;">Envío a domicilio</button>
-      <button type="button" data-q="Alérgenos y gluten" style="background:#efeae0;border:1px solid #dcd4c6;border-radius:999px;padding:5px 11px;font-size:12px;color:#2b4c32;cursor:pointer;">Alérgenos</button>
+    <div id="romanse-chat-chips" style="padding:8px 12px;display:flex;gap:6px;overflow-x:auto;border-top:1px solid #e4ddd2;background:#efeae0;">
+      <button type="button" id="chip-hours" data-q="Horarios y dirección" style="white-space:nowrap;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid #2b4c32;background:#ffffff;color:#2b4c32;cursor:pointer;">Horarios y dirección</button>
+      <button type="button" id="chip-reheat" data-q="Cómo regenerar los platos" style="white-space:nowrap;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid #2b4c32;background:#ffffff;color:#2b4c32;cursor:pointer;">Cómo regenerar los platos</button>
+      <button type="button" id="chip-delivery" data-q="Envío a domicilio" style="white-space:nowrap;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid #2b4c32;background:#ffffff;color:#2b4c32;cursor:pointer;">Envío a domicilio</button>
+      <button type="button" id="chip-allergens" data-q="Alérgenos" style="white-space:nowrap;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid #2b4c32;background:#ffffff;color:#2b4c32;cursor:pointer;">Alérgenos</button>
     </div>
 
-    <form id="romanse-chat-form" style="display:flex;padding:10px 12px;background:#ffffff;border-top:1px solid #e4ddd2;gap:8px;">
-      <input type="text" id="romanse-chat-in" placeholder="Escribe tu mensaje..." style="flex:1;border:1px solid #d5cec2;border-radius:999px;padding:8px 14px;font-size:13px;outline:none;color:#1e2b22;background:#f5f1e8;">
-      <button type="submit" style="background:#2b4c32;color:#f5f1e8;border:none;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer;">Enviar</button>
+    <form id="romanse-chat-form" style="display:flex;gap:6px;padding:10px;background:#ffffff;border-top:1px solid #e4ddd2;">
+      <input type="text" id="romanse-chat-in" placeholder="Escribe tu mensaje..." autocomplete="off" style="flex:1;border:1px solid #d5cec2;border-radius:999px;padding:8px 13px;font-size:13.5px;outline:none;color:#1e2b22;" />
+      <button type="submit" id="romanse-chat-send" style="background:#2b4c32;color:#f5f1e8;border:none;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;">Enviar</button>
     </form>
   </div>
 
-  <button type="button" id="romanse-chat-btn" aria-label="Abrir atención al cliente" style="width:56px;height:56px;border-radius:50%;background:#2b4c32;color:#f5f1e8;border:2px solid rgba(245,241,232,.3);box-shadow:0 8px 22px rgba(20,36,25,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;z-index:2147483647;">
+  <button type="button" id="romanse-chat-btn" aria-label="Abrir atención al cliente" style="width:56px;height:56px;border-radius:50%;background:#2b4c32;color:#f5f1e8;border:none;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer;display:flex;align-items:center;justify-content:center;">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
   </button>
 </div>
@@ -1202,10 +1203,132 @@ document.addEventListener("click", function(e) {
   var inp = document.getElementById('romanse-chat-in');
   var chips = document.getElementById('romanse-chat-chips');
 
+  var CHAT_I18N = {
+    es: {
+      title: "Atención al Cliente · ROMANSE",
+      status: "En línea · El Carmen, València",
+      welcome: "Hola, bienvenido a <strong>ROMANSE</strong>. ¿En qué podemos ayudarte hoy con tu pedido o nuestra carta?",
+      placeholder: "Escribe tu mensaje...",
+      send: "Enviar",
+      typing: "Escribiendo...",
+      cHours: "Horarios y dirección",
+      cReheat: "Cómo regenerar los platos",
+      cDelivery: "Envío a domicilio",
+      cAllergens: "Alérgenos",
+      rGreet: "Hola, encantados de saludarte. Puedes preguntarme por nuestros horarios, reparto en València, alérgenos, bebidas o cómo regenerar los platos.",
+      rIssue: "Lamentamos cualquier incidencia. Escríbenos con los detalles de tu pedido a <strong>inforomanse@gmail.com</strong> y te lo solucionamos de inmediato.",
+      rHours: "Estamos en <strong>Calle de Dalt, 28 (Barrio de El Carmen, València)</strong>. Abrimos de miércoles a domingo: comidas de 12:30 a 15:30 y cenas de 20:00 a 23:30 (lunes y martes cerrado).",
+      rReheat: "Cada plato incluye una <strong>etiqueta con los pasos y tiempos exactos de regeneración</strong> para prepararlo en casa de forma sencilla. Si lo deseas, puedes añadir también nuestro <strong>Packaging de vapor (+1 €)</strong> al tramitar tu pedido.",
+      rDelivery: "Puedes recoger tu pedido en <strong>Calle de Dalt, 28</strong> o pedirlo a domicilio en València desde esta web (con reparto Glovo On-Demand), así como en las apps de Glovo y Uber Eats.",
+      rAllergens: "Cada plato muestra su ficha detallada con los <strong>14 alérgenos</strong> de declaración obligatoria. Si tienes alguna intolerancia específica, indícalo en los comentarios del pedido.",
+      rDrinks: "Disponemos de agua mineral, refrescos y cervezas (incluida Estrella Galicia 0,0). Recuerda que la venta de alcohol está prohibida a menores de 18 años y, por normativa municipal de València, no se vende alcohol para llevar de 22:00 a 08:00 h.",
+      rPay: "Aceptamos Tarjeta (Visa/Mastercard), Apple Pay, Google Pay, Bizum y PayPal. Para pedidos de 1 plato o bebida para recoger en local también puedes reservar y pagar en tienda.",
+      rFallback: "Para atenderte de forma personalizada, escríbenos a <strong>inforomanse@gmail.com</strong> y te responderemos enseguida."
+    },
+    va: {
+      title: "Atenció al Client · ROMANSE",
+      status: "En línia · El Carme, València",
+      welcome: "Hola, benvingut a <strong>ROMANSE</strong>. En què podem ajudar-te hui amb la teua comanda o la nostra carta?",
+      placeholder: "Escriu el teu missatge...",
+      send: "Enviar",
+      typing: "Escrivint...",
+      cHours: "Horaris i adreça",
+      cReheat: "Com regenerar els plats",
+      cDelivery: "Enviament a domicili",
+      cAllergens: "Al·lèrgens",
+      rGreet: "Hola, encantats de saludar-te. Pots preguntar-me pels nostres horaris, repartiment a València, al·lèrgens, begudes o com regenerar els plats.",
+      rIssue: "Lamentem qualsevol incidència. Escriu-nos amb els detalls de la teua comanda a <strong>inforomanse@gmail.com</strong> i t'ho solucionem de seguida.",
+      rHours: "Estem al <strong>Carrer de Dalt, 28 (Barri del Carme, València)</strong>. Obrim de dimecres a diumenge: dinars de 12:30 a 15:30 i sopars de 20:00 a 23:30 (dilluns i dimarts tancat).",
+      rReheat: "Cada plat inclou una <strong>etiqueta amb els passos i temps exactes de regeneració</strong> per a preparar-lo a casa de manera senzilla. Si ho desitges, pots afegir també el nostre <strong>Packaging de vapor (+1 €)</strong> en tramitar la comanda.",
+      rDelivery: "Pots recollir la teua comanda al <strong>Carrer de Dalt, 28</strong> o demanar-la a domicili a València des d'aquest web (amb repartiment Glovo On-Demand), així com a les apps de Glovo i Uber Eats.",
+      rAllergens: "Cada plat mostra la seua fitxa detallada amb els <strong>14 al·lèrgens</strong> de declaració obligatòria. Si tens alguna intolerància específica, indica-ho als comentaris de la comanda.",
+      rDrinks: "Disposem d'aigua mineral, refrescos i cerveses (inclosa Estrella Galicia 0,0). Recorda que la venda d'alcohol està prohibida a menors de 18 anys i, per normativa municipal de València, no es ven alcohol per a emportar de 22:00 a 08:00 h.",
+      rPay: "Acceptem Targeta (Visa/Mastercard), Apple Pay, Google Pay, Bizum i PayPal. Per a comandes d'1 plat o beguda per a recollir al local també pots reservar i pagar a botiga.",
+      rFallback: "Per a atendre't de manera personalitzada, escriu-nos a <strong>inforomanse@gmail.com</strong> i et respondrem de seguida."
+    },
+    fr: {
+      title: "Service Client · ROMANSE",
+      status: "En ligne · El Carmen, Valence",
+      welcome: "Bonjour et bienvenue chez <strong>ROMANSE</strong>. Comment pouvons-nous vous aider aujourd'hui pour votre commande ou notre carte ?",
+      placeholder: "Écrivez votre message...",
+      send: "Envoyer",
+      typing: "En train d'écrire...",
+      cHours: "Horaires et adresse",
+      cReheat: "Comment réchauffer",
+      cDelivery: "Livraison à domicile",
+      cAllergens: "Allergènes",
+      rGreet: "Bonjour, ravis de vous accueillir. Vous pouvez me poser des questions sur nos horaires, la livraison à Valence, les allergènes, les boissons ou comment réchauffer nos plats.",
+      rIssue: "Nous sommes désolés pour tout désagrément. Écrivez-nous avec les détails de votre commande à <strong>inforomanse@gmail.com</strong> et nous réglerons cela immédiatement.",
+      rIssue: "Nous sommes désolés pour tout désagrément. Écrivez-nous avec les détails de votre commande à <strong>inforomanse@gmail.com</strong> et nous réglerons cela immédiatement.",
+      rHours: "Nous sommes situés au <strong>Calle de Dalt, 28 (quartier El Carmen, Valence)</strong>. Ouvert du mercredi au dimanche : déjeuner 12h30–15h30 et dîner 20h00–23h30 (fermé lundi et mardi).",
+      rReheat: "Chaque plat comprend une <strong>étiquette avec les étapes et temps précis de remise en température</strong> pour le préparer facilement chez vous. Vous pouvez aussi ajouter notre <strong>Packaging vapeur (+1 €)</strong> lors de votre commande.",
+      rDelivery: "Vous pouvez retirer votre commande au <strong>Calle de Dalt, 28</strong> ou vous faire livrer à Valence depuis ce site (via Glovo On-Demand), ainsi que sur les applications Glovo et Uber Eats.",
+      rAllergens: "Chaque plat dispose de sa fiche détaillée indiquant les <strong>14 allergènes</strong> à déclaration obligatoire. En cas d'intolérance particulière, précisez-le dans les commentaires de votre commande.",
+      rDrinks: "Nous proposons de l'eau minérale, des sodas et des bières (dont Estrella Galicia 0,0). La vente d'alcool est interdite aux moins de 18 ans et, selon l'arrêté municipal de Valence, la vente d'alcool à emporter est interdite de 22h00 à 08h00.",
+      rPay: "Nous acceptons Carte bancaire (Visa/Mastercard), Apple Pay, Google Pay, Bizum et PayPal. Pour 1 seul plat ou boisson à emporter sur place, le paiement au comptoir est également possible.",
+      rFallback: "Pour une assistance personnalisée, écrivez-nous à <strong>inforomanse@gmail.com</strong> et nous vous répondrons rapidement."
+    },
+    en: {
+      title: "Customer Support · ROMANSE",
+      status: "Online · El Carmen, Valencia",
+      welcome: "Hello and welcome to <strong>ROMANSE</strong>. How can we help you today with your order or our menu?",
+      placeholder: "Write your message...",
+      send: "Send",
+      typing: "Typing...",
+      cHours: "Hours and address",
+      cReheat: "How to reheat dishes",
+      cDelivery: "Home delivery",
+      cAllergens: "Allergens",
+      rGreet: "Hello, glad to help. You can ask me about our opening hours, delivery in Valencia, allergens, drinks, or how to reheat our dishes.",
+      rIssue: "We apologize for any inconvenience. Please email your order details to <strong>inforomanse@gmail.com</strong> and we will resolve it right away.",
+      rHours: "We are located at <strong>Calle de Dalt, 28 (El Carmen, Valencia)</strong>. Open Wednesday to Sunday: lunch 12:30–15:30 and dinner 20:00–23:30 (closed Monday and Tuesday).",
+      rReheat: "Every dish includes a <strong>label with exact reheating steps and times</strong> for easy preparation at home. You can also add our <strong>Steam Packaging (+1 €)</strong> at checkout.",
+      rDelivery: "You can pick up your order at <strong>Calle de Dalt, 28</strong> or get home delivery across Valencia directly from this website (via Glovo On-Demand), as well as on Glovo and Uber Eats.",
+      rAllergens: "Each dish shows a detailed sheet with the <strong>14 mandatory allergens</strong>. If you have any specific intolerance, please note it in the order comments.",
+      rDrinks: "We offer mineral water, soft drinks, and beers (including Estrella Galicia 0,0). Alcohol sales are prohibited to under-18s and, under Valencia municipal regulations, takeaway alcohol is not sold between 22:00 and 08:00.",
+      rPay: "We accept Card (Visa/Mastercard), Apple Pay, Google Pay, Bizum, and PayPal. For single-item pickup orders, you may also reserve and pay in store.",
+      rFallback: "For personalized assistance, please write to us at <strong>inforomanse@gmail.com</strong> and we will reply shortly."
+    }
+  };
+
+  function getLang(){
+    var l = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
+    if (l === 'ca') l = 'va';
+    return CHAT_I18N[l] ? l : 'es';
+  }
+
+  function syncChatLang(){
+    var t = CHAT_I18N[getLang()];
+    var elTitle = document.getElementById('romanse-chat-title');
+    var elStatus = document.getElementById('romanse-chat-status');
+    var elWelcome = document.getElementById('romanse-chat-welcome');
+    var elSend = document.getElementById('romanse-chat-send');
+    var c1 = document.getElementById('chip-hours');
+    var c2 = document.getElementById('chip-reheat');
+    var c3 = document.getElementById('chip-delivery');
+    var c4 = document.getElementById('chip-allergens');
+
+    if (elTitle) elTitle.textContent = t.title;
+    if (elStatus) elStatus.textContent = t.status;
+    if (elWelcome) elWelcome.innerHTML = t.welcome;
+    if (inp) inp.placeholder = t.placeholder;
+    if (elSend) elSend.textContent = t.send;
+    if (c1) { c1.textContent = t.cHours; c1.setAttribute('data-q', t.cHours); }
+    if (c2) { c2.textContent = t.cReheat; c2.setAttribute('data-q', t.cReheat); }
+    if (c3) { c3.textContent = t.cDelivery; c3.setAttribute('data-q', t.cDelivery); }
+    if (c4) { c4.textContent = t.cAllergens; c4.setAttribute('data-q', t.cAllergens); }
+  }
+
+  syncChatLang();
+  new MutationObserver(syncChatLang).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  setInterval(syncChatLang, 600);
+
   function toggleChat(){
     if(!win) return;
+    syncChatLang();
     win.style.display = (win.style.display === 'none' || !win.style.display) ? 'block' : 'none';
   }
+
   function addMsg(html, isUser){
     var box = document.getElementById('romanse-chat-msgs');
     if(!box) return;
@@ -1218,21 +1341,25 @@ document.addEventListener("click", function(e) {
     box.scrollTop = box.scrollHeight;
     return d;
   }
+
   function reply(txt){
+    var t = CHAT_I18N[getLang()];
     var q = (txt || '').toLowerCase();
-    if(q.indexOf('hola')!==-1||q.indexOf('buenas')!==-1) return 'Hola, encantados de saludarte. Puedes preguntarme por nuestros horarios, reparto en València, alérgenos o cómo regenerar los platos.';
-    if(q.indexOf('mal')!==-1||q.indexOf('incid')!==-1||q.indexOf('error')!==-1||q.indexOf('problem')!==-1||q.indexOf('queja')!==-1||q.indexOf('reclam')!==-1) return 'Sentimos mucho las molestias con tu pedido. Para solucionártelo de inmediato, contáctanos por WhatsApp o escríbenos a <strong>inforomanse@gmail.com</strong> indicándonos tu número de pedido.';
-    if(q.indexOf('hora')!==-1||q.indexOf('abier')!==-1||q.indexOf('cerr')!==-1||q.indexOf('donde')!==-1||q.indexOf('dónde')!==-1||q.indexOf('ubic')!==-1||q.indexOf('direc')!==-1) return 'Estamos en <strong>Calle de Dalt, 28</strong> (Barrio de El Carmen, Ciutat Vella, València). Abrimos de <strong>miércoles a domingo</strong>: comidas de <strong>12:30 a 15:30</strong> y cenas de <strong>20:00 a 23:30</strong> (lunes y martes cerrado). Por normativa municipal, la venta de alcohol para llevar se bloquea a partir de las 22:00 h.';
-    if(q.indexOf('calent')!==-1||q.indexOf('micro')!==-1||q.indexOf('horno')!==-1||q.indexOf('vapor')!==-1||q.indexOf('prepar')!==-1||q.indexOf('regener')!==-1) return 'Cada plato incluye una <strong>etiqueta con los pasos y tiempos exactos de regeneración</strong> para prepararlo en casa de forma sencilla. Si lo deseas, puedes añadir también nuestro <strong>Packaging de vapor (+1 €)</strong> al tramitar tu pedido.';
-    if(q.indexOf('envi')!==-1||q.indexOf('enví')!==-1||q.indexOf('domicil')!==-1||q.indexOf('repart')!==-1||q.indexOf('glovo')!==-1||q.indexOf('uber')!==-1) return 'Ofrecemos recogida directa en nuestro obrador de <strong>Calle de Dalt, 28</strong> y entrega a domicilio en València ciudad a través de esta web (mediante <strong>Glovo On-Demand</strong>), así como en las apps de <strong>Glovo</strong> y <strong>Uber Eats</strong>.';
-    if(q.indexOf('gluten')!==-1||q.indexOf('alerg')!==-1||q.indexOf('alérg')!==-1||q.indexOf('lactosa')!==-1||q.indexOf('intoler')!==-1) return 'Cada plato muestra sus <strong>alérgenos con iconos</strong> en la carta y puedes abrir su ficha nutricional completa pulsando sobre el plato. Si tienes alguna alergia o intolerancia severa, escríbenos a <strong>inforomanse@gmail.com</strong> antes de pedir.';
-    if(q.indexOf('cervez')!==-1||q.indexOf('alcohol')!==-1||q.indexOf('bebida')!==-1) return 'Disponemos de agua mineral Aquabona, refrescos y cervezas (incluida Estrella Galicia 0,0). De 22:00 a 08:00 h las cervezas con alcohol quedan desactivadas para llevar según la ordenanza de València.';
-    if(q.indexOf('pago')!==-1||q.indexOf('pagar')!==-1||q.indexOf('tarjeta')!==-1||q.indexOf('efectivo')!==-1||q.indexOf('bizum')!==-1) return 'Aceptamos Tarjeta, Apple Pay, Google Pay, Bizum y PayPal en la web (obligatorio para envíos a domicilio o pedidos de 2 o más platos/bebidas). Para pedidos individuales de recogida también puedes abonar en nuestro local de Calle de Dalt, 28.';
-    return 'Para atenderte de forma personalizada, escríbenos a <strong>inforomanse@gmail.com</strong> o contáctanos por WhatsApp.';
+    if(q.indexOf('hola')!==-1||q.indexOf('buenas')!==-1||q.indexOf('bon dia')!==-1||q.indexOf('bonjour')!==-1||q.indexOf('salut')!==-1||q.indexOf('hello')!==-1||q.indexOf('hi')!==-1) return t.rGreet;
+    if(q.indexOf('mal')!==-1||q.indexOf('incid')!==-1||q.indexOf('error')!==-1||q.indexOf('problem')!==-1||q.indexOf('queja')!==-1||q.indexOf('reclam')!==-1||q.indexOf('problème')!==-1||q.indexOf('issue')!==-1) return t.rIssue;
+    if(q.indexOf('hora')!==-1||q.indexOf('abier')!==-1||q.indexOf('cerr')!==-1||q.indexOf('donde')!==-1||q.indexOf('dónde')!==-1||q.indexOf('ubic')!==-1||q.indexOf('direc')!==-1||q.indexOf('horari')!==-1||q.indexOf('adre')!==-1||q.indexOf('horaire')!==-1||q.indexOf('adresse')!==-1||q.indexOf('ouvert')!==-1||q.indexOf('hour')!==-1||q.indexOf('address')!==-1||q.indexOf('where')!==-1) return t.rHours;
+    if(q.indexOf('calent')!==-1||q.indexOf('micro')!==-1||q.indexOf('horno')!==-1||q.indexOf('vapor')!==-1||q.indexOf('prepar')!==-1||q.indexOf('regener')!==-1||q.indexOf('calfar')!==-1||q.indexOf('forn')!==-1||q.indexOf('réchauff')!==-1||q.indexOf('vapeur')!==-1||q.indexOf('reheat')!==-1||q.indexOf('heat')!==-1||q.indexOf('steam')!==-1) return t.rReheat;
+    if(q.indexOf('envi')!==-1||q.indexOf('enví')!==-1||q.indexOf('domicil')!==-1||q.indexOf('repart')!==-1||q.indexOf('glovo')!==-1||q.indexOf('uber')!==-1||q.indexOf('lliura')!==-1||q.indexOf('livraison')!==-1||q.indexOf('deliver')!==-1) return t.rDelivery;
+    if(q.indexOf('gluten')!==-1||q.indexOf('alerg')!==-1||q.indexOf('alérg')!==-1||q.indexOf('al·lèrg')!==-1||q.indexOf('allerg')!==-1||q.indexOf('lactosa')!==-1||q.indexOf('intoler')!==-1) return t.rAllergens;
+    if(q.indexOf('cervez')!==-1||q.indexOf('cerves')!==-1||q.indexOf('bière')!==-1||q.indexOf('beer')!==-1||q.indexOf('alcohol')!==-1||q.indexOf('bebida')!==-1||q.indexOf('beguda')!==-1||q.indexOf('boisson')!==-1||q.indexOf('drink')!==-1) return t.rDrinks;
+    if(q.indexOf('pago')!==-1||q.indexOf('pagar')!==-1||q.indexOf('pagament')!==-1||q.indexOf('paiement')!==-1||q.indexOf('payer')!==-1||q.indexOf('pay')!==-1||q.indexOf('tarjeta')!==-1||q.indexOf('targeta')!==-1||q.indexOf('carte')!==-1||q.indexOf('card')!==-1||q.indexOf('efectivo')!==-1||q.indexOf('bizum')!==-1) return t.rPay;
+    return t.rFallback;
   }
+
   function sendUser(txt){
+    var t = CHAT_I18N[getLang()];
     addMsg(txt, true);
-    var typing = addMsg('<span style="color:#7a7267;font-style:italic;">Escribiendo...</span>', false);
+    var typing = addMsg('<span style="color:#7a7267;font-style:italic;">' + t.typing + '</span>', false);
     setTimeout(function(){
       if(typing) typing.innerHTML = reply(txt);
       var box = document.getElementById('romanse-chat-msgs');
@@ -1253,6 +1380,9 @@ document.addEventListener("click", function(e) {
       inp.value = '';
     }
   });
+})();
+</script>
+<script>
 
   var f1=document.querySelector('footer:not(#romanse-legal-footer)'),f2=document.getElementById('romanse-legal-footer');
   if(f1&&f2){var cs=getComputedStyle(f1),p1=f1.querySelector('div,p,span');var cTxt=p1?getComputedStyle(p1).color:cs.color;f2.style.backgroundColor=cs.backgroundColor;f2.style.borderTop='none';f2.querySelectorAll('div,summary,p,strong,a').forEach(function(el){el.style.color=cTxt;});}
