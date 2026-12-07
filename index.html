@@ -1329,54 +1329,79 @@ document.addEventListener("click", function(e) {
     win.style.display = (win.style.display === 'none' || !win.style.display) ? 'block' : 'none';
   }
 
-  function addMsg(html, isUser){
+    function addMsg(html, isUser, meta){
     var box = document.getElementById('romanse-chat-msgs');
     if(!box) return;
     var d = document.createElement('div');
     d.style.cssText = isUser
       ? 'align-self:flex-end;background:#2b4c32;color:#f5f1e8;padding:10px 13px;border-radius:14px 14px 4px 14px;max-width:82%;'
       : 'align-self:flex-start;background:#ffffff;color:#1e2b22;padding:10px 13px;border-radius:14px 14px 14px 4px;border:1px solid #e4ddd2;max-width:85%;';
+    if (meta && meta.chipKey) d.setAttribute('data-chip-key', meta.chipKey);
+    if (meta && meta.replyKey) d.setAttribute('data-reply-key', meta.replyKey);
     d.innerHTML = html;
     box.appendChild(d);
     box.scrollTop = box.scrollHeight;
     return d;
   }
 
-  function reply(txt){
-    var t = CHAT_I18N[getLang()];
+  function getReplyKey(txt){
     var q = (txt || '').toLowerCase();
-    if(q.indexOf('hola')!==-1||q.indexOf('buenas')!==-1||q.indexOf('bon dia')!==-1||q.indexOf('bonjour')!==-1||q.indexOf('salut')!==-1||q.indexOf('hello')!==-1||q.indexOf('hi')!==-1) return t.rGreet;
-    if(q.indexOf('mal')!==-1||q.indexOf('incid')!==-1||q.indexOf('error')!==-1||q.indexOf('problem')!==-1||q.indexOf('queja')!==-1||q.indexOf('reclam')!==-1||q.indexOf('problème')!==-1||q.indexOf('issue')!==-1) return t.rIssue;
-    if(q.indexOf('hora')!==-1||q.indexOf('abier')!==-1||q.indexOf('cerr')!==-1||q.indexOf('donde')!==-1||q.indexOf('dónde')!==-1||q.indexOf('ubic')!==-1||q.indexOf('direc')!==-1||q.indexOf('horari')!==-1||q.indexOf('adre')!==-1||q.indexOf('horaire')!==-1||q.indexOf('adresse')!==-1||q.indexOf('ouvert')!==-1||q.indexOf('hour')!==-1||q.indexOf('address')!==-1||q.indexOf('where')!==-1) return t.rHours;
-    if(q.indexOf('calent')!==-1||q.indexOf('micro')!==-1||q.indexOf('horno')!==-1||q.indexOf('vapor')!==-1||q.indexOf('prepar')!==-1||q.indexOf('regener')!==-1||q.indexOf('calfar')!==-1||q.indexOf('forn')!==-1||q.indexOf('réchauff')!==-1||q.indexOf('vapeur')!==-1||q.indexOf('reheat')!==-1||q.indexOf('heat')!==-1||q.indexOf('steam')!==-1) return t.rReheat;
-    if(q.indexOf('envi')!==-1||q.indexOf('enví')!==-1||q.indexOf('domicil')!==-1||q.indexOf('repart')!==-1||q.indexOf('glovo')!==-1||q.indexOf('uber')!==-1||q.indexOf('lliura')!==-1||q.indexOf('livraison')!==-1||q.indexOf('deliver')!==-1) return t.rDelivery;
-    if(q.indexOf('gluten')!==-1||q.indexOf('alerg')!==-1||q.indexOf('alérg')!==-1||q.indexOf('al·lèrg')!==-1||q.indexOf('allerg')!==-1||q.indexOf('lactosa')!==-1||q.indexOf('intoler')!==-1) return t.rAllergens;
-    if(q.indexOf('cervez')!==-1||q.indexOf('cerves')!==-1||q.indexOf('bière')!==-1||q.indexOf('beer')!==-1||q.indexOf('alcohol')!==-1||q.indexOf('bebida')!==-1||q.indexOf('beguda')!==-1||q.indexOf('boisson')!==-1||q.indexOf('drink')!==-1) return t.rDrinks;
-    if(q.indexOf('pago')!==-1||q.indexOf('pagar')!==-1||q.indexOf('pagament')!==-1||q.indexOf('paiement')!==-1||q.indexOf('payer')!==-1||q.indexOf('pay')!==-1||q.indexOf('tarjeta')!==-1||q.indexOf('targeta')!==-1||q.indexOf('carte')!==-1||q.indexOf('card')!==-1||q.indexOf('efectivo')!==-1||q.indexOf('bizum')!==-1) return t.rPay;
-    return t.rFallback;
+    if(q.indexOf('hola')!==-1||q.indexOf('buenas')!==-1||q.indexOf('bon dia')!==-1||q.indexOf('bonjour')!==-1||q.indexOf('salut')!==-1||q.indexOf('hello')!==-1||q.indexOf('hi')!==-1) return 'rGreet';
+    if(q.indexOf('mal')!==-1||q.indexOf('incid')!==-1||q.indexOf('error')!==-1||q.indexOf('problem')!==-1||q.indexOf('queja')!==-1||q.indexOf('reclam')!==-1||q.indexOf('problème')!==-1||q.indexOf('issue')!==-1) return 'rIssue';
+    if(q.indexOf('hora')!==-1||q.indexOf('abier')!==-1||q.indexOf('cerr')!==-1||q.indexOf('donde')!==-1||q.indexOf('dónde')!==-1||q.indexOf('ubic')!==-1||q.indexOf('direc')!==-1||q.indexOf('horari')!==-1||q.indexOf('adre')!==-1||q.indexOf('horaire')!==-1||q.indexOf('adresse')!==-1||q.indexOf('ouvert')!==-1||q.indexOf('hour')!==-1||q.indexOf('address')!==-1||q.indexOf('where')!==-1) return 'rHours';
+    if(q.indexOf('calent')!==-1||q.indexOf('micro')!==-1||q.indexOf('horno')!==-1||q.indexOf('vapor')!==-1||q.indexOf('prepar')!==-1||q.indexOf('regener')!==-1||q.indexOf('calfar')!==-1||q.indexOf('forn')!==-1||q.indexOf('réchauff')!==-1||q.indexOf('vapeur')!==-1||q.indexOf('reheat')!==-1||q.indexOf('heat')!==-1||q.indexOf('steam')!==-1) return 'rReheat';
+    if(q.indexOf('envi')!==-1||q.indexOf('enví')!==-1||q.indexOf('domicil')!==-1||q.indexOf('repart')!==-1||q.indexOf('glovo')!==-1||q.indexOf('uber')!==-1||q.indexOf('lliura')!==-1||q.indexOf('livraison')!==-1||q.indexOf('deliver')!==-1) return 'rDelivery';
+    if(q.indexOf('gluten')!==-1||q.indexOf('alerg')!==-1||q.indexOf('alérg')!==-1||q.indexOf('al·lèrg')!==-1||q.indexOf('allerg')!==-1||q.indexOf('lactosa')!==-1||q.indexOf('intoler')!==-1) return 'rAllergens';
+    if(q.indexOf('cervez')!==-1||q.indexOf('cerves')!==-1||q.indexOf('bière')!==-1||q.indexOf('beer')!==-1||q.indexOf('alcohol')!==-1||q.indexOf('bebida')!==-1||q.indexOf('beguda')!==-1||q.indexOf('boisson')!==-1||q.indexOf('drink')!==-1) return 'rDrinks';
+    if(q.indexOf('pago')!==-1||q.indexOf('pagar')!==-1||q.indexOf('pagament')!==-1||q.indexOf('paiement')!==-1||q.indexOf('payer')!==-1||q.indexOf('pay')!==-1||q.indexOf('tarjeta')!==-1||q.indexOf('targeta')!==-1||q.indexOf('carte')!==-1||q.indexOf('card')!==-1||q.indexOf('efectivo')!==-1||q.indexOf('bizum')!==-1) return 'rPay';
+    return 'rFallback';
   }
 
-  function sendUser(txt){
+  function sendUser(txt, chipKey){
     var t = CHAT_I18N[getLang()];
-    addMsg(txt, true);
+    var rKey = getReplyKey(txt);
+    addMsg(txt, true, chipKey ? { chipKey: chipKey } : null);
     var typing = addMsg('<span style="color:#7a7267;font-style:italic;">' + t.typing + '</span>', false);
     setTimeout(function(){
-      if(typing) typing.innerHTML = reply(txt);
+      if(typing) {
+        var curT = CHAT_I18N[getLang()];
+        typing.setAttribute('data-reply-key', rKey);
+        typing.innerHTML = curT[rKey] || curT.rFallback;
+      }
       var box = document.getElementById('romanse-chat-msgs');
       if(box) box.scrollTop = box.scrollHeight;
     }, 450);
   }
 
+  var _origSyncChat = syncChatLang;
+  syncChatLang = function(){
+    _origSyncChat();
+    var t = CHAT_I18N[getLang()];
+    var box = document.getElementById('romanse-chat-msgs');
+    if(!box) return;
+    box.querySelectorAll('[data-chip-key]').forEach(function(el){
+      var k = el.getAttribute('data-chip-key');
+      if(t[k]) el.textContent = t[k];
+    });
+    box.querySelectorAll('[data-reply-key]').forEach(function(el){
+      var k = el.getAttribute('data-reply-key');
+      if(t[k]) el.innerHTML = t[k];
+    });
+  };
+
   if(btn) btn.addEventListener('click', toggleChat);
   if(closeBtn) closeBtn.addEventListener('click', toggleChat);
   if(chips) chips.addEventListener('click', function(e){
     var b = e.target.closest('button[data-q]');
-    if(b) sendUser(b.getAttribute('data-q'));
+    if(b) {
+      var chipMap = { 'chip-hours': 'cHours', 'chip-reheat': 'cReheat', 'chip-delivery': 'cDelivery', 'chip-allergens': 'cAllergens' };
+      sendUser(b.getAttribute('data-q'), chipMap[b.id] || null);
+    }
   });
   if(form) form.addEventListener('submit', function(e){
     e.preventDefault();
     if(inp && inp.value.trim()){
-      sendUser(inp.value.trim());
+      sendUser(inp.value.trim(), null);
       inp.value = '';
     }
   });
