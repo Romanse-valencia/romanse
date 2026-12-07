@@ -1594,26 +1594,20 @@ document.addEventListener("click", function(e) {
 })();
   document.documentElement.style.visibility = 'visible';
   setTimeout(function(){ document.documentElement.style.visibility = 'visible'; }, 120);
-    function ajustarChatBar(){
+     setInterval(function(){
     var chat = document.getElementById('romanse-chat-wrap');
     if (!chat) return;
-    var hayPedido = false;
-    document.querySelectorAll('div, aside, section, footer').forEach(function(el){
-      if (el.id === 'romanse-chat-wrap' || chat.contains(el)) return;
-      var txt = el.textContent || '';
-      if (txt.indexOf('en tu pedido') !== -1 || txt.indexOf('en la teua comanda') !== -1 || txt.indexOf('dans votre commande') !== -1 || txt.indexOf('in your order') !== -1) {
-        var r = el.getBoundingClientRect();
-        if (r.height > 25 && r.height < 120 && r.width > 300) {
-          hayPedido = true;
-        }
+    var hayAlgo = false;
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || '').trim();
+      if ((t === '-' || t === '−') && btns[i].offsetParent !== null) {
+        hayAlgo = true;
+        break;
       }
-    });
-    chat.style.setProperty('transition', 'none', 'important');
-    chat.style.setProperty('bottom', hayPedido ? '86px' : '22px', 'important');
-  }
-  document.addEventListener('click', function(){ setTimeout(ajustarChatBar, 10); }, true);
-  setInterval(ajustarChatBar, 100);
-  ajustarChatBar();
+    }
+    chat.style.cssText = 'position:fixed !important; left:22px !important; z-index:2147483647 !important; display:flex !important; flex-direction:column !important; align-items:flex-start !important; font-family:inherit !important; transition:none !important; bottom:' + (hayAlgo ? '86px' : '22px') + ' !important;';
+  }, 80);
 
 
 </script>
