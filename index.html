@@ -1597,22 +1597,28 @@ document.addEventListener("click", function(e) {
   setTimeout(function(){ document.documentElement.style.visibility = 'visible'; }, 120);
 </script>
 <script>
-setInterval(function(){
-  var chat = document.getElementById('romanse-chat-wrap');
-  if (!chat) return;
-  var hayAlgo = false;
-  var btns = document.querySelectorAll('button');
-  for (var i = 0; i < btns.length; i++) {
-    var t = (btns[i].textContent || '').trim();
-    if ((t === '-' || t === '−') && btns[i].offsetParent !== null) {
-      hayAlgo = true;
-      break;
+(function(){
+  function moverChatYa(){
+    var chat = document.getElementById('romanse-chat-wrap');
+    if (!chat) return;
+    var hayAlgo = false;
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || '').trim();
+      if ((t === '-' || t === '−') && btns[i].offsetParent !== null) {
+        hayAlgo = true;
+        break;
+      }
     }
+    chat.style.setProperty('transition', 'none', 'important');
+    chat.style.setProperty('bottom', hayAlgo ? '86px' : '22px', 'important');
   }
-  chat.style.setProperty('transition', 'none', 'important');
-  chat.style.setProperty('bottom', hayAlgo ? '86px' : '22px', 'important');
-}, 80);
-</script>
+  new MutationObserver(moverChatYa).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+  document.addEventListener('pointerdown', function(){ requestAnimationFrame(moverChatYa); }, true);
+  document.addEventListener('click', moverChatYa, true);
+  moverChatYa();
+})();
 
+</script>
 </body>
 </html>
