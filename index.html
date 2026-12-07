@@ -1594,29 +1594,27 @@ document.addEventListener("click", function(e) {
 })();
   document.documentElement.style.visibility = 'visible';
   setTimeout(function(){ document.documentElement.style.visibility = 'visible'; }, 120);
-  function ajustarChatBar(){
+    function ajustarChatBar(){
     var chat = document.getElementById('romanse-chat-wrap');
     if (!chat) return;
-    var visible = false;
-    var nodes = document.querySelectorAll('div, aside, section');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el.id === 'romanse-chat-wrap' || chat.contains(el)) continue;
-      var r = el.getBoundingClientRect();
-      if (r.height > 30 && r.height < 110 && r.bottom >= window.innerHeight - 10 && r.width > window.innerWidth * 0.6) {
-        var st = window.getComputedStyle(el);
-        if (st.position === 'fixed' && st.display !== 'none' && st.visibility !== 'hidden') {
-          visible = true;
-          break;
+    var hayPedido = false;
+    document.querySelectorAll('div, aside, section, footer').forEach(function(el){
+      if (el.id === 'romanse-chat-wrap' || chat.contains(el)) return;
+      var txt = el.textContent || '';
+      if (txt.indexOf('en tu pedido') !== -1 || txt.indexOf('en la teua comanda') !== -1 || txt.indexOf('dans votre commande') !== -1 || txt.indexOf('in your order') !== -1) {
+        var r = el.getBoundingClientRect();
+        if (r.height > 25 && r.height < 120 && r.width > 300) {
+          hayPedido = true;
         }
       }
-    }
+    });
     chat.style.setProperty('transition', 'none', 'important');
-    chat.style.setProperty('bottom', visible ? '86px' : '22px', 'important');
+    chat.style.setProperty('bottom', hayPedido ? '86px' : '22px', 'important');
   }
-  document.addEventListener('click', function(){ setTimeout(ajustarChatBar, 5); }, true);
+  document.addEventListener('click', function(){ setTimeout(ajustarChatBar, 10); }, true);
   setInterval(ajustarChatBar, 100);
   ajustarChatBar();
+
 
 </script>
 </body>
