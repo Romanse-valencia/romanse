@@ -1594,6 +1594,24 @@ document.addEventListener("click", function(e) {
 })();
   document.documentElement.style.visibility = 'visible';
   setTimeout(function(){ document.documentElement.style.visibility = 'visible'; }, 120);
+function ajustarChatBar(){
+    var chat = document.getElementById('romanse-chat-wrap');
+    if (!chat) return;
+    var bar = document.getElementById('bar') || document.querySelector('.bar, [class*="cart-bar"], [id*="cart"]');
+    var visible = false;
+    if (bar) {
+      var st = window.getComputedStyle(bar);
+      visible = st.display !== 'none' && st.visibility !== 'hidden' && bar.offsetHeight > 0;
+    }
+    if (!visible && typeof Q !== 'undefined') {
+      Object.keys(Q).forEach(function(k){ if (Number(Q[k]) > 0) visible = true; });
+    }
+    chat.style.transition = 'none';
+    chat.style.bottom = visible ? '86px' : '22px';
+  }
+  document.addEventListener('click', function(){ setTimeout(ajustarChatBar, 10); });
+  setInterval(ajustarChatBar, 150);
+  ajustarChatBar();
 
 </script>
 </body>
