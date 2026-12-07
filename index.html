@@ -1592,24 +1592,27 @@ document.addEventListener("click", function(e) {
 
 
 })();
+
   document.documentElement.style.visibility = 'visible';
   setTimeout(function(){ document.documentElement.style.visibility = 'visible'; }, 120);
-     setInterval(function(){
-    var chat = document.getElementById('romanse-chat-wrap');
-    if (!chat) return;
-    var hayAlgo = false;
-    var btns = document.querySelectorAll('button');
-    for (var i = 0; i < btns.length; i++) {
-      var t = (btns[i].textContent || '').trim();
-      if ((t === '-' || t === '−') && btns[i].offsetParent !== null) {
-        hayAlgo = true;
-        break;
-      }
-    }
-    chat.style.cssText = 'position:fixed !important; left:22px !important; z-index:2147483647 !important; display:flex !important; flex-direction:column !important; align-items:flex-start !important; font-family:inherit !important; transition:none !important; bottom:' + (hayAlgo ? '86px' : '22px') + ' !important;';
-  }, 80);
-
-
 </script>
+<script>
+setInterval(function(){
+  var chat = document.getElementById('romanse-chat-wrap');
+  if (!chat) return;
+  var hayAlgo = false;
+  var btns = document.querySelectorAll('button');
+  for (var i = 0; i < btns.length; i++) {
+    var t = (btns[i].textContent || '').trim();
+    if ((t === '-' || t === '−') && btns[i].offsetParent !== null) {
+      hayAlgo = true;
+      break;
+    }
+  }
+  chat.style.setProperty('transition', 'none', 'important');
+  chat.style.setProperty('bottom', hayAlgo ? '86px' : '22px', 'important');
+}, 80);
+</script>
+
 </body>
 </html>
