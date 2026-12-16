@@ -1633,5 +1633,90 @@ document.addEventListener("click", function(e) {
 })();
 
 </script>
+<script>
+(function(){
+  var AVISO_HORA = {
+    es: "Horario de recogida en local: comidas de 12:00 a 15:30 y cenas de 19:30 a 23:00 (lunes cerrado).",
+    va: "Horari de recollida al local: dinars de 12:00 a 15:30 i sopars de 19:30 a 23:00 (dilluns tancat).",
+    fr: "Horaires de retrait sur place : déjeuner de 12h00 à 15h30 et dîner de 19h30 à 23h00 (fermé le lundi).",
+    en: "In-store pickup hours: lunch from 12:00 to 15:30 and dinner from 19:30 to 23:00 (closed Monday)."
+  };
+
+  function getIdiomaActual(){
+    var l = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
+    if (l === 'ca') l = 'va';
+    return AVISO_HORA[l] ? l : 'es';
+  }
+
+  function actualizarHorariosYAviso(){
+    // 1. Corregir cualquier texto suelto de horario antiguo en la web
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.parentNode && (n.parentNode.tagName === 'SCRIPT' || n.parentNode.tagName === 'STYLE')) continue;
+      var v = n.nodeValue;
+      if (v && (v.indexOf('12:30') !== -1 || v.indexOf('12h30') !== -1 || v.indexOf('20:00') !== -1 || v.indexOf('23:30') !== -1 || v.indexOf('20h00') !== -1 || v.indexOf('23h30') !== -1)) {
+        n.nodeValue = v
+          .replace(/12:30/g, '12:00')
+          .replace(/12h30/g, '12h00')
+          .replace(/20:00/g, '19:30')
+          .replace(/23:30/g, '23:00')
+          .replace(/20h00/g, '19h30')
+          .replace(/23h30/g, '23h00');
+      }
+    }
+
+    // 2. Mostrar cartel informativo visible en el paso Entrega junto al campo de hora
+    var timeInp = document.querySelector('input[type="time"]');
+    if (timeInp && timeInp.parentNode) {
+      var box = document.getElementById('romanse-aviso-horario');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'romanse-aviso-horario';
+        box.style.cssText = 'margin-top:8px;padding:9px 12px;border-radius:10px;background:#eef3ee;border:1px solid #2b4c32;color:#1e2b22;font-size:12.5px;line-height:1.4;';
+        timeInp.parentNode.appendChild(box);
+      }
+      box.textContent = AVISO_HORA[getIdiomaActual()];
+    }
+  }
+
+  // 3. Bloquear avance si es Recogida y la hora está fuera de 12:00-15:30 o 19:30-23:00
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var timeInp = document.querySelector('input[type="time"]');
+    if (!timeInp || timeInp.offsetParent === null) return;
+
+    var dlg = timeInp.closest('[role="dialog"], dialog, .modal, div');
+    var sel = dlg ? dlg.querySelector('select') : document.querySelector('select');
+    var modTxt = sel ? ((sel.value || '') + ' ' + (sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : '')).toLowerCase() : '';
+    var esEnvio = (sel && sel.selectedIndex === 1) || modTxt.indexOf('env') !== -1 || modTxt.indexOf('domicil') !== -1 || modTxt.indexOf('deliver') !== -1 || modTxt.indexOf('livraison') !== -1 || modTxt.indexOf('lliura') !== -1;
+
+    var bTxt = (btn.textContent || '').toLowerCase();
+    var esContinuar = bTxt.indexOf('continu') !== -1 || bTxt.indexOf('pago') !== -1 || bTxt.indexOf('pagament') !== -1 || bTxt.indexOf('paiement') !== -1 || bTxt.indexOf('pay') !== -1 || bTxt.indexOf('suivant') !== -1 || bTxt.indexOf('next') !== -1 || bTxt.indexOf('següent') !== -1;
+
+    if (esContinuar && !esEnvio && timeInp.value) {
+      var p = timeInp.value.split(':');
+      var mins = (parseInt(p[0], 10) * 60) + (parseInt(p[1], 10) || 0);
+      var ok = (mins >= 720 && mins <= 930) || (mins >= 1170 && mins <= 1380);
+      if (!ok) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var box = document.getElementById('romanse-aviso-horario');
+        if (box) {
+          box.style.background = '#fde8e8';
+          box.style.borderColor = '#b91c1c';
+          box.style.color = '#7f1d1d';
+        }
+        alert(AVISO_HORA[getIdiomaActual()]);
+      }
+    }
+  }, true);
+
+  new MutationObserver(actualizarHorariosYAviso).observe(document.body, { childList: true, subtree: true });
+  setInterval(actualizarHorariosYAviso, 400);
+  actualizarHorariosYAviso();
+})();
+</script>
 </body>
 </html>
