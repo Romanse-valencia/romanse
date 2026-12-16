@@ -855,7 +855,25 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
       if (!nomVal) { showErr(_errT.name); return false; }
       if (!mailVal || mailVal.indexOf("@") === -1 || mailVal.indexOf(".") === -1) { showErr(_errT.email); return false; }
       if (!esEnvio && !horaVal) { showErr(_errT.time); return false; }
-      if (esEnvio && !dirVal) { showErr(_errT.addr); return false; }
+      if (!esEnvio && horaVal) {
+        var parts = horaVal.split(":");
+        var mins = (parseInt(parts[0], 10) * 60) + (parseInt(parts[1], 10) || 0);
+        var enComida = (mins >= 720 && mins <= 930);
+	var enCena   = (mins >= 1170 && mins <= 1380);
+        if (!enComida && !enCena) {
+          var _errRange = {
+            es: "Horario de recogida: comidas de 12:00 a 15:30 o cenas de 19:30 a 23:00.",
+            va: "Horari de recollida: dinars de 12:00 a 15:30 o sopars de 19:30 a 23:00.",
+            fr: "Horaires de retrait : déjeuner de 12h00 à 15h30 ou dîner de 19h30 à 23h00.",
+            en: "Pickup hours: lunch from 12:00 to 15:30 or dinner from 19:30 to 23:00."
+          };
+          showErr(_errRange[_lang] || _errRange.es);
+          return false;
+        }
+      }
+
+      }
+
 	}
     return true;
   }
@@ -1218,7 +1236,7 @@ document.addEventListener("click", function(e) {
       cAllergens: "Alérgenos",
       rGreet: "Hola, encantados de saludarte. Puedes preguntarme por nuestros horarios, reparto en València, alérgenos, bebidas o cómo regenerar los platos.",
       rIssue: "Lamentamos cualquier incidencia. Escríbenos con los detalles de tu pedido a <strong>inforomanse@gmail.com</strong> y te lo solucionamos de inmediato.",
-      rHours: "Estamos en <strong>Calle de Dalt, 28 (Barrio de El Carmen, València)</strong>. Abrimos de martes a domingo: comidas de 12:30 a 15:30 y cenas de 20:00 a 23:30 (lunes cerrado).",
+      rHours: "Estamos en <strong>Calle de Dalt, 28 (Barrio de El Carmen, València)</strong>. Abrimos de martes a domingo: comidas de 12:00 a 15:30 y cenas de 20:00 a 23:30 (lunes cerrado).",
       rReheat: "Cada plato incluye una <strong>etiqueta con los pasos y tiempos exactos de regeneración</strong> para prepararlo en casa de forma sencilla. Si lo deseas, puedes añadir también nuestro <strong>Packaging de vapor (+1 €)</strong> al tramitar tu pedido.",
       rDelivery: "Puedes recoger tu pedido en <strong>Calle de Dalt, 28</strong> o pedirlo a domicilio en València desde esta web (con reparto Glovo On-Demand), así como en las apps de Glovo y Uber Eats.",
       rAllergens: "Cada plato muestra su ficha detallada con los <strong>14 alérgenos</strong> de declaración obligatoria. Si tienes alguna intolerancia específica, indícalo en los comentarios del pedido.",
@@ -1239,7 +1257,7 @@ document.addEventListener("click", function(e) {
       cAllergens: "Al·lèrgens",
       rGreet: "Hola, encantats de saludar-te. Pots preguntar-me pels nostres horaris, repartiment a València, al·lèrgens, begudes o com regenerar els plats.",
       rIssue: "Lamentem qualsevol incidència. Escriu-nos amb els detalls de la teua comanda a <strong>inforomanse@gmail.com</strong> i t'ho solucionem de seguida.",
-      rHours: "Estem al <strong>Carrer de Dalt, 28 (Barri del Carme, València)</strong>. Obrim de dimarts a diumenge: dinars de 12:30 a 15:30 i sopars de 20:00 a 23:30 (dilluns tancat).",
+      rHours: "Estem al <strong>Carrer de Dalt, 28 (Barri del Carme, València)</strong>. Obrim de dimarts a diumenge: dinars de 12:00 a 15:30 i sopars de 20:00 a 23:30 (dilluns tancat).",
       rReheat: "Cada plat inclou una <strong>etiqueta amb els passos i temps exactes de regeneració</strong> per a preparar-lo a casa de manera senzilla. Si ho desitges, pots afegir també el nostre <strong>Packaging de vapor (+1 €)</strong> en tramitar la comanda.",
       rDelivery: "Pots recollir la teua comanda al <strong>Carrer de Dalt, 28</strong> o demanar-la a domicili a València des d'aquest web (amb repartiment Glovo On-Demand), així com a les apps de Glovo i Uber Eats.",
       rAllergens: "Cada plat mostra la seua fitxa detallada amb els <strong>14 al·lèrgens</strong> de declaració obligatòria. Si tens alguna intolerància específica, indica-ho als comentaris de la comanda.",
@@ -1261,7 +1279,7 @@ document.addEventListener("click", function(e) {
       rGreet: "Bonjour, ravis de vous accueillir. Vous pouvez me poser des questions sur nos horaires, la livraison à Valence, les allergènes, les boissons ou comment réchauffer nos plats.",
       rIssue: "Nous sommes désolés pour tout désagrément. Écrivez-nous avec les détails de votre commande à <strong>inforomanse@gmail.com</strong> et nous réglerons cela immédiatement.",
       rIssue: "Nous sommes désolés pour tout désagrément. Écrivez-nous avec les détails de votre commande à <strong>inforomanse@gmail.com</strong> et nous réglerons cela immédiatement.",
-      rHours: "Nous sommes situés au <strong>Calle de Dalt, 28 (quartier El Carmen, Valence)</strong>. Ouvert du mardi au dimanche : déjeuner 12h30–15h30 et dîner 20h00–23h30 (fermé le lundi).",
+      rHours: "Nous sommes situés au <strong>Calle de Dalt, 28 (quartier El Carmen, Valence)</strong>. Ouvert du mardi au dimanche : déjeuner 12h00–15h30 et dîner 20h00–23h30 (fermé le lundi).",
       rReheat: "Chaque plat comprend une <strong>étiquette avec les étapes et temps précis de remise en température</strong> pour le préparer facilement chez vous. Vous pouvez aussi ajouter notre <strong>Packaging vapeur (+1 €)</strong> lors de votre commande.",
       rDelivery: "Vous pouvez retirer votre commande au <strong>Calle de Dalt, 28</strong> ou vous faire livrer à Valence depuis ce site (via Glovo On-Demand), ainsi que sur les applications Glovo et Uber Eats.",
       rAllergens: "Chaque plat dispose de sa fiche détaillée indiquant les <strong>14 allergènes</strong> à déclaration obligatoire. En cas d'intolérance particulière, précisez-le dans les commentaires de votre commande.",
@@ -1282,7 +1300,7 @@ document.addEventListener("click", function(e) {
       cAllergens: "Allergens",
       rGreet: "Hello, glad to help. You can ask me about our opening hours, delivery in Valencia, allergens, drinks, or how to reheat our dishes.",
       rIssue: "We apologize for any inconvenience. Please email your order details to <strong>inforomanse@gmail.com</strong> and we will resolve it right away.",
-      rHours: "We are located at <strong>Calle de Dalt, 28 (El Carmen, Valencia)</strong>. Open Tuesday to Sunday: lunch 12:30–15:30 and dinner 20:00–23:30 (closed Monday).",
+      rHours: "We are located at <strong>Calle de Dalt, 28 (El Carmen, Valencia)</strong>. Open Tuesday to Sunday: lunch 12:30–15:30 and dinner 19:30–23:00(closed Monday).",
       rReheat: "Every dish includes a <strong>label with exact reheating steps and times</strong> for easy preparation at home. You can also add our <strong>Steam Packaging (+1 €)</strong> at checkout.",
       rDelivery: "You can pick up your order at <strong>Calle de Dalt, 28</strong> or get home delivery across Valencia directly from this website (via Glovo On-Demand), as well as on Glovo and Uber Eats.",
       rAllergens: "Each dish shows a detailed sheet with the <strong>14 mandatory allergens</strong>. If you have any specific intolerance, please note it in the order comments.",
