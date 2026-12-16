@@ -843,7 +843,7 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
       var horaEl = dlg.querySelector("#hr") || dlg.querySelector('input[type="time"], input[placeholder*="Hora"], input[placeholder*="hora"]');
       var mailEl = document.getElementById("romanse-cust-email");
       var dirEl = dlg.querySelector("#ad");
-      var modEl = dlg.querySelector("#mod");
+      var modEl = dlg.querySelector("#mod") || dlg.querySelector("select");
 
       var nomVal = nomEl ? nomEl.value.trim() : "";
       var horaVal = horaEl ? horaEl.value.trim() : "";
