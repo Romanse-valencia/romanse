@@ -1635,29 +1635,56 @@ document.addEventListener("click", function(e) {
 </script>
 <script>
 (function(){
+ <script>
+(function(){
   var AVISO = {
-    es: "Recogida en local: comidas de 12:00 a 15:15 y cenas de 19:30 a 22:45 (lunes cerrado).",
-    va: "Recollida al local: dinars de 12:00 a 15:15 i sopars de 19:30 a 22:45 (dilluns tancat).",
-    fr: "Retrait sur place : déjeuner de 12h00 à 15h15 et dîner de 19h30 à 22h45 (fermé le lundi).",
-    en: "In-store pickup: lunch from 12:00 to 15:15 and dinner from 19:30 to 22:45 (closed Monday)."
+    es: "Recogida en local: comidas de 12:00 a 15:15 y cenas de 19:30 a 22:45 (lunes cerrado). Dispones de 15 minutos de cortesía desde la hora elegida; pasado ese tiempo, el pedido constará como no recogido.",
+    va: "Recollida al local: dinars de 12:00 a 15:15 i sopars de 19:30 a 22:45 (dilluns tancat). Disposes de 15 minuts de cortesia des de l'hora triada; passat aquest temps, la comanda constarà com a no recollida.",
+    fr: "Retrait sur place : déjeuner de 12h00 à 15h15 et dîner de 19h30 à 22h45 (fermé le lundi). Vous disposez de 15 minutes de tolérance après l'heure choisie ; passé ce délai, la commande sera enregistrée comme non retirée.",
+    en: "In-store pickup: lunch from 12:00 to 15:15 and dinner from 19:30 to 22:45 (closed Monday). You have a 15-minute grace period from your chosen time; after that, the order will be marked as uncollected."
   };
-    function lang(){
+
+  function lang(){
     var idioma = (document.documentElement.lang || localStorage.getItem('romanse_lang') || 'es').toLowerCase().slice(0,2);
     var code = (idioma === 'ca') ? 'va' : idioma;
     return AVISO[code] ? code : 'es';
   }
-  setInterval(function(){
+
+  function fijarHorariosYAviso(){
+    // 1. Mantener el horario general de la web siempre en 12:00-15:30 y 19:30-23:00
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      var tag = n.parentNode && n.parentNode.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE') continue;
+      if (n.parentNode && n.parentNode.id === 'romanse-aviso-horario') continue;
+      var v = n.nodeValue;
+      if (v && (v.indexOf('12:30') !== -1 || v.indexOf('12h30') !== -1 || v.indexOf('20:00') !== -1 || v.indexOf('23:30') !== -1 || v.indexOf('20h00') !== -1 || v.indexOf('23h30') !== -1)) {
+        n.nodeValue = v
+          .replace(/12:30/g, '12:00')
+          .replace(/12h30/g, '12h00')
+          .replace(/20:00/g, '19:30')
+          .replace(/23:30/g, '23:00')
+          .replace(/20h00/g, '19h30')
+          .replace(/23h30/g, '23h00');
+      }
+    }
+
+    // 2. Mostrar el aviso con los 15 min de cortesía debajo de la casilla de hora (#hr)
     var hr = document.getElementById('hr');
     if (!hr || !hr.parentNode) return;
     var box = document.getElementById('romanse-aviso-horario');
     if (!box) {
       box = document.createElement('div');
       box.id = 'romanse-aviso-horario';
-      box.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:10px;background:#eef3ee;border:1px solid #2b4c32;color:#1e2b22;font-size:12.5px;';
+      box.style.cssText = 'margin-top:8px;padding:9px 12px;border-radius:10px;background:#eef3ee;border:1px solid #2b4c32;color:#1e2b22;font-size:12.5px;line-height:1.45;';
       hr.parentNode.appendChild(box);
     }
     box.textContent = AVISO[lang()];
-  }, 400);
+  }
+
+  setInterval(fijarHorariosYAviso, 350);
+  fijarHorariosYAviso();
 })();
 </script>
 </body>
