@@ -852,14 +852,15 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
       var esEnvio = (modEl && modEl.selectedIndex === 1) || modTxt.indexOf("env") !== -1 || modTxt.indexOf("domicil") !== -1 || modTxt.indexOf("deliver") !== -1 || modTxt.indexOf("livraison") !== -1 || modTxt.indexOf("lliura") !== -1;
       var dirVal = dirEl ? dirEl.value.trim() : "";
 
-      if (!nomVal) { showErr(_errT.name); return false; }
+           if (!nomVal) { showErr(_errT.name); return false; }
       if (!mailVal || mailVal.indexOf("@") === -1 || mailVal.indexOf(".") === -1) { showErr(_errT.email); return false; }
       if (!esEnvio && !horaVal) { showErr(_errT.time); return false; }
+      if (esEnvio && !dirVal) { showErr(_errT.addr); return false; }
       if (!esEnvio && horaVal) {
         var parts = horaVal.split(":");
         var mins = (parseInt(parts[0], 10) * 60) + (parseInt(parts[1], 10) || 0);
         var enComida = (mins >= 720 && mins <= 930);
-	var enCena   = (mins >= 1170 && mins <= 1380);
+        var enCena   = (mins >= 1170 && mins <= 1380);
         if (!enComida && !enCena) {
           var _errRange = {
             es: "Horario de recogida: comidas de 12:00 a 15:30 o cenas de 19:30 a 23:00.",
@@ -871,13 +872,9 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
           return false;
         }
       }
-
-      }
-
-	}
+    }
     return true;
   }
-
 
     function renderStep(n){
       if (n > step && !validateStep(n)) return;
