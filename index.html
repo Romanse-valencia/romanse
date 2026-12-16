@@ -1635,198 +1635,29 @@ document.addEventListener("click", function(e) {
 </script>
 <script>
 (function(){
-  var AVISO_HORA = {
-    es: "Horario de recogida en local: comidas de 12:00 a 15:30 y cenas de 19:30 a 23:00 (lunes cerrado).",
-    va: "Horari de recollida al local: dinars de 12:00 a 15:30 i sopars de 19:30 a 23:00 (dilluns tancat).",
-    fr: "Horaires de retrait sur place : déjeuner de 12h00 à 15h30 et dîner de 19h30 à 23h00 (fermé le lundi).",
-    en: "In-store pickup hours: lunch from 12:00 to 15:30 and dinner from 19:30 to 23:00 (closed Monday)."
+  var AVISO = {
+    es: "Recogida en local: comidas de 12:00 a 15:15 y cenas de 19:30 a 22:45 (lunes cerrado).",
+    va: "Recollida al local: dinars de 12:00 a 15:15 i sopars de 19:30 a 22:45 (dilluns tancat).",
+    fr: "Retrait sur place : déjeuner de 12h00 à 15h15 et dîner de 19h30 à 22h45 (fermé le lundi).",
+    en: "In-store pickup: lunch from 12:00 to 15:15 and dinner from 19:30 to 22:45 (closed Monday)."
   };
-
-  function getIdiomaActual(){
-    var l = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
-    if (l === 'ca') l = 'va';
-    return AVISO_HORA[l] ? l : 'es';
+    function lang(){
+    var idioma = (document.documentElement.lang || localStorage.getItem('romanse_lang') || 'es').toLowerCase().slice(0,2);
+    var code = (idioma === 'ca') ? 'va' : idioma;
+    return AVISO[code] ? code : 'es';
   }
-
-  function actualizarHorariosYAviso(){
-    // 1. Corregir cualquier texto suelto de horario antiguo en la web
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var n;
-    while ((n = walker.nextNode())) {
-      if (n.parentNode && (n.parentNode.tagName === 'SCRIPT' || n.parentNode.tagName === 'STYLE')) continue;
-      var v = n.nodeValue;
-      if (v && (v.indexOf('12:30') !== -1 || v.indexOf('12h30') !== -1 || v.indexOf('20:00') !== -1 || v.indexOf('23:30') !== -1 || v.indexOf('20h00') !== -1 || v.indexOf('23h30') !== -1)) {
-        n.nodeValue = v
-          .replace(/12:30/g, '12:00')
-          .replace(/12h30/g, '12h00')
-          .replace(/20:00/g, '19:30')
-          .replace(/23:30/g, '23:00')
-          .replace(/20h00/g, '19h30')
-          .replace(/23h30/g, '23h00');
-      }
+  setInterval(function(){
+    var hr = document.getElementById('hr');
+    if (!hr || !hr.parentNode) return;
+    var box = document.getElementById('romanse-aviso-horario');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'romanse-aviso-horario';
+      box.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:10px;background:#eef3ee;border:1px solid #2b4c32;color:#1e2b22;font-size:12.5px;';
+      hr.parentNode.appendChild(box);
     }
-
-    // 2. Mostrar cartel informativo visible en el paso Entrega junto al campo de hora
-    var timeInp = document.querySelector('input[type="time"]');
-    if (timeInp && timeInp.parentNode) {
-      var box = document.getElementById('romanse-aviso-horario');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'romanse-aviso-horario';
-        box.style.cssText = 'margin-top:8px;padding:9px 12px;border-radius:10px;background:#eef3ee;border:1px solid #2b4c32;color:#1e2b22;font-size:12.5px;line-height:1.4;';
-        timeInp.parentNode.appendChild(box);
-      }
-      box.textContent = AVISO_HORA[getIdiomaActual()];
-    }
-  }
-
-  // 3. Bloquear avance si es Recogida y la hora está fuera de 12:00-15:30 o 19:30-23:00
-  document.addEventListener('click', function(e){
-    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (!btn) return;
-    var timeInp = document.querySelector('input[type="time"]');
-    if (!timeInp || timeInp.offsetParent === null) return;
-
-    var dlg = timeInp.closest('[role="dialog"], dialog, .modal, div');
-    var sel = dlg ? dlg.querySelector('select') : document.querySelector('select');
-    var modTxt = sel ? ((sel.value || '') + ' ' + (sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : '')).toLowerCase() : '';
-    var esEnvio = (sel && sel.selectedIndex === 1) || modTxt.indexOf('env') !== -1 || modTxt.indexOf('domicil') !== -1 || modTxt.indexOf('deliver') !== -1 || modTxt.indexOf('livraison') !== -1 || modTxt.indexOf('lliura') !== -1;
-
-    var bTxt = (btn.textContent || '').toLowerCase();
-    var esContinuar = bTxt.indexOf('continu') !== -1 || bTxt.indexOf('pago') !== -1 || bTxt.indexOf('pagament') !== -1 || bTxt.indexOf('paiement') !== -1 || bTxt.indexOf('pay') !== -1 || bTxt.indexOf('suivant') !== -1 || bTxt.indexOf('next') !== -1 || bTxt.indexOf('següent') !== -1;
-
-    if (esContinuar && !esEnvio && timeInp.value) {
-      var p = timeInp.value.split(':');
-      var mins = (parseInt(p[0], 10) * 60) + (parseInt(p[1], 10) || 0);
-      var ok = (mins >= 720 && mins <= 930) || (mins >= 1170 && mins <= 1380);
-      if (!ok) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        var box = document.getElementById('romanse-aviso-horario');
-        if (box) {
-          box.style.background = '#fde8e8';
-          box.style.borderColor = '#b91c1c';
-          box.style.color = '#7f1d1d';
-        }
-        alert(AVISO_HORA[getIdiomaActual()]);
-      }
-    }
-  }, true);
-
-  new MutationObserver(actualizarHorariosYAviso).observe(document.body, { childList: true, subtree: true });
-  setInterval(actualizarHorariosYAviso, 400);
-  actualizarHorariosYAviso();
-})();
-</script>
-<script>
-(function(){
-  var UI_HORA = {
-    es: {
-      ph: "Selecciona hora de recogida...",
-      gComida: "Turno Comidas (12:00 – 15:30)",
-      gCena: "Turno Cenas (19:30 – 23:00)",
-      aviso: "Recogida en local: comidas de 12:00 a 15:15 y cenas de 19:30 a 22:45 (lunes cerrado).",
-      err: "Por favor, selecciona una hora de recogida válida."
-    },
-    va: {
-      ph: "Selecciona hora de recollida...",
-      gComida: "Torn Dinars (12:00 – 15:30)",
-      gCena: "Torn Sopars (19:30 – 23:00)",
-      aviso: "Recollida al local: dinars de 12:00 a 15:15 i sopars de 19:30 a 22:45 (dilluns tancat).",
-      err: "Per favor, selecciona una hora de recollida vàlida."
-    },
-    fr: {
-      ph: "Choisissez l'heure de retrait...",
-      gComida: "Service Déjeuner (12h00 – 15h30)",
-      gCena: "Service Dîner (19h30 – 23h00)",
-      aviso: "Retrait sur place : déjeuner de 12h00 à 15h15 et dîner de 19h30 à 22h45 (fermé le lundi).",
-      err: "Veuillez sélectionner une heure de retrait valide."
-    },
-    en: {
-      ph: "Select pickup time...",
-      gComida: "Lunch Shift (12:00 – 15:30)",
-      gCena: "Dinner Shift (19:30 – 23:00)",
-      aviso: "In-store pickup: lunch from 12:00 to 15:15 and dinner from 19:30 to 22:45 (closed Monday).",
-      err: "Please select a valid pickup time."
-    }
-  };
-
-  function getLangH(){
-    var l = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
-    if (l === 'ca') l = 'va';
-    return UI_HORA[l] ? l : 'es';
-  }
-
-  function construirOpciones(sel, lang){
-    var t = UI_HORA[lang];
-    var valPrevio = sel.value;
-    sel.innerHTML = '';
-
-    var opt0 = document.createElement('option');
-    opt0.value = '';
-    opt0.textContent = t.ph;
-    sel.appendChild(opt0);
-
-    var tramosComida = ["12:00","12:15","12:30","12:45","13:00","13:15","13:30","13:45","14:00","14:15","14:30","14:45","15:00","15:15"];
-    var g1 = document.createElement('optgroup');
-    g1.label = t.gComida;
-    tramosComida.forEach(function(h){
-      var o = document.createElement('option');
-      o.value = h;
-      o.textContent = h + " h";
-      g1.appendChild(o);
-    });
-    sel.appendChild(g1);
-
-    var tramosCena = ["19:30","19:45","20:00","20:15","20:30","20:45","21:00","21:15","21:30","21:45","22:00","22:15","22:30","22:45"];
-    var g2 = document.createElement('optgroup');
-    g2.label = t.gCena;
-    tramosCena.forEach(function(h){
-      var o = document.createElement('option');
-      o.value = h;
-      o.textContent = h + " h";
-      g2.appendChild(o);
-    });
-    sel.appendChild(g2);
-
-    if (valPrevio) sel.value = valPrevio;
-    sel.setAttribute('data-lang-built', lang);
-  }
-
-  function prepararSelectorHora(){
-    var lang = getLangH();
-    var t = UI_HORA[lang];
-
-    // Localizar el input original de hora (si aún es input) y reemplazarlo por <select>
-    var oldInp = document.querySelector('#hr, input[type="time"], input[placeholder*="Hora"], input[placeholder*="hora"], input[placeholder*="Heure"], input[placeholder*="heure"], input[placeholder*="Time"], input[placeholder*="time"], input[placeholder*="14:"], input[placeholder*="21:"]');
-    if (oldInp && oldInp.tagName === 'INPUT') {
-      var sel = document.createElement('select');
-      if (oldInp.id) sel.id = oldInp.id;
-      if (oldInp.name) sel.name = oldInp.name;
-      sel.className = oldInp.className;
-      sel.style.cssText = oldInp.style.cssText || 'width:100%;padding:10px 12px;border:1px solid #d5cec2;border-radius:10px;background:#ffffff;color:#1e2b22;font-size:14px;';
-      oldInp.parentNode.replaceChild(sel, oldInp);
-    }
-
-    var selHora = document.querySelector('#hr, select[data-lang-built]');
-    if (selHora && selHora.tagName === 'SELECT') {
-      if (selHora.getAttribute('data-lang-built') !== lang) {
-        construirOpciones(selHora, lang);
-      }
-      var box = document.getElementById('romanse-aviso-horario');
-      if (!box && selHora.parentNode) {
-        box = document.createElement('div');
-        box.id = 'romanse-aviso-horario';
-        box.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:10px;background:#eef3ee;border:1px solid #2b4c32;color:#1e2b22;font-size:12.5px;line-height:1.4;';
-        selHora.parentNode.appendChild(box);
-      }
-      if (box) box.textContent = t.aviso;
-    }
-  }
-
-  new MutationObserver(prepararSelectorHora).observe(document.body, { childList: true, subtree: true });
-  setInterval(prepararSelectorHora, 350);
-  prepararSelectorHora();
+    box.textContent = AVISO[lang()];
+  }, 400);
 })();
 </script>
 </body>
