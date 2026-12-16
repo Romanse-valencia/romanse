@@ -1718,5 +1718,116 @@ document.addEventListener("click", function(e) {
   actualizarHorariosYAviso();
 })();
 </script>
+<script>
+(function(){
+  var UI_HORA = {
+    es: {
+      ph: "Selecciona hora de recogida...",
+      gComida: "Turno Comidas (12:00 – 15:30)",
+      gCena: "Turno Cenas (19:30 – 23:00)",
+      aviso: "Recogida en local: comidas de 12:00 a 15:15 y cenas de 19:30 a 22:45 (lunes cerrado).",
+      err: "Por favor, selecciona una hora de recogida válida."
+    },
+    va: {
+      ph: "Selecciona hora de recollida...",
+      gComida: "Torn Dinars (12:00 – 15:30)",
+      gCena: "Torn Sopars (19:30 – 23:00)",
+      aviso: "Recollida al local: dinars de 12:00 a 15:15 i sopars de 19:30 a 22:45 (dilluns tancat).",
+      err: "Per favor, selecciona una hora de recollida vàlida."
+    },
+    fr: {
+      ph: "Choisissez l'heure de retrait...",
+      gComida: "Service Déjeuner (12h00 – 15h30)",
+      gCena: "Service Dîner (19h30 – 23h00)",
+      aviso: "Retrait sur place : déjeuner de 12h00 à 15h15 et dîner de 19h30 à 22h45 (fermé le lundi).",
+      err: "Veuillez sélectionner une heure de retrait valide."
+    },
+    en: {
+      ph: "Select pickup time...",
+      gComida: "Lunch Shift (12:00 – 15:30)",
+      gCena: "Dinner Shift (19:30 – 23:00)",
+      aviso: "In-store pickup: lunch from 12:00 to 15:15 and dinner from 19:30 to 22:45 (closed Monday).",
+      err: "Please select a valid pickup time."
+    }
+  };
+
+  function getLangH(){
+    var l = (document.documentElement.lang || localStorage.getItem('romanse_lang') || localStorage.getItem('lang') || 'es').toLowerCase().slice(0,2);
+    if (l === 'ca') l = 'va';
+    return UI_HORA[l] ? l : 'es';
+  }
+
+  function construirOpciones(sel, lang){
+    var t = UI_HORA[lang];
+    var valPrevio = sel.value;
+    sel.innerHTML = '';
+
+    var opt0 = document.createElement('option');
+    opt0.value = '';
+    opt0.textContent = t.ph;
+    sel.appendChild(opt0);
+
+    var tramosComida = ["12:00","12:15","12:30","12:45","13:00","13:15","13:30","13:45","14:00","14:15","14:30","14:45","15:00","15:15"];
+    var g1 = document.createElement('optgroup');
+    g1.label = t.gComida;
+    tramosComida.forEach(function(h){
+      var o = document.createElement('option');
+      o.value = h;
+      o.textContent = h + " h";
+      g1.appendChild(o);
+    });
+    sel.appendChild(g1);
+
+    var tramosCena = ["19:30","19:45","20:00","20:15","20:30","20:45","21:00","21:15","21:30","21:45","22:00","22:15","22:30","22:45"];
+    var g2 = document.createElement('optgroup');
+    g2.label = t.gCena;
+    tramosCena.forEach(function(h){
+      var o = document.createElement('option');
+      o.value = h;
+      o.textContent = h + " h";
+      g2.appendChild(o);
+    });
+    sel.appendChild(g2);
+
+    if (valPrevio) sel.value = valPrevio;
+    sel.setAttribute('data-lang-built', lang);
+  }
+
+  function prepararSelectorHora(){
+    var lang = getLangH();
+    var t = UI_HORA[lang];
+
+    // Localizar el input original de hora (si aún es input) y reemplazarlo por <select>
+    var oldInp = document.querySelector('#hr, input[type="time"], input[placeholder*="Hora"], input[placeholder*="hora"], input[placeholder*="Heure"], input[placeholder*="heure"], input[placeholder*="Time"], input[placeholder*="time"], input[placeholder*="14:"], input[placeholder*="21:"]');
+    if (oldInp && oldInp.tagName === 'INPUT') {
+      var sel = document.createElement('select');
+      if (oldInp.id) sel.id = oldInp.id;
+      if (oldInp.name) sel.name = oldInp.name;
+      sel.className = oldInp.className;
+      sel.style.cssText = oldInp.style.cssText || 'width:100%;padding:10px 12px;border:1px solid #d5cec2;border-radius:10px;background:#ffffff;color:#1e2b22;font-size:14px;';
+      oldInp.parentNode.replaceChild(sel, oldInp);
+    }
+
+    var selHora = document.querySelector('#hr, select[data-lang-built]');
+    if (selHora && selHora.tagName === 'SELECT') {
+      if (selHora.getAttribute('data-lang-built') !== lang) {
+        construirOpciones(selHora, lang);
+      }
+      var box = document.getElementById('romanse-aviso-horario');
+      if (!box && selHora.parentNode) {
+        box = document.createElement('div');
+        box.id = 'romanse-aviso-horario';
+        box.style.cssText = 'margin-top:8px;padding:8px 12px;border-radius:10px;background:#eef3ee;border:1px solid #2b4c32;color:#1e2b22;font-size:12.5px;line-height:1.4;';
+        selHora.parentNode.appendChild(box);
+      }
+      if (box) box.textContent = t.aviso;
+    }
+  }
+
+  new MutationObserver(prepararSelectorHora).observe(document.body, { childList: true, subtree: true });
+  setInterval(prepararSelectorHora, 350);
+  prepararSelectorHora();
+})();
+</script>
 </body>
 </html>
