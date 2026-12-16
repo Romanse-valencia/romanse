@@ -433,7 +433,7 @@ var T={
 "Sigue la etiqueta y en 10–12 minutos tienes la comida lista.":["Segueix l’etiqueta i en 10–12 minuts tens el menjar a punt.","Suivez l’étiquette et en 10 à 12 minutes votre repas est prêt.","Follow the label and in 10–12 minutes your meal is ready."],
 "Pide por adelantado o pásate a conocernos.":["Demana per endavant o passa a conéixer-nos.","Commandez à l’avance ou passez nous voir.","Order ahead or come and meet us."],
 "Dirección":["Adreça","Adresse","Address"],"Horario":["Horari","Horaires","Opening hours"],"Pedidos":["Comandes","Commandes","Orders"],"Redes":["Xarxes","Réseaux","Social media"],
-"Calle de Dalt, 28 · Barrio de El Carmen, Ciutat Vella, Valencia":["Carrer de Dalt, 28 · Barri del Carme, Ciutat Vella, València","Carrer de Dalt, 28 · Quartier d’El Carmen, Ciutat Vella, Valence","Carrer de Dalt, 28 · El Carmen, Ciutat Vella, Valencia"],"Lunes y martes: cerrado":["Dilluns i dimarts: tancat","Lundi et mardi : fermé","Monday and Tuesday: closed"],"Miércoles a domingo: comidas de 12:30 a 15:30 y cenas de 20:00 a 23:30":["Dimecres a diumenge: dinars de 12:30 a 15:30 i sopars de 20:00 a 23:30","Du mercredi au dimanche : déjeuner de 12h30 à 15h30 et dîner de 20h00 à 23h30","Wednesday to Sunday: lunch 12:30–15:30 and dinner 20:00–23:30"],
+"Calle de Dalt, 28 · Barrio de El Carmen, Ciutat Vella, Valencia":["Carrer de Dalt, 28 · Barri del Carme, Ciutat Vella, València","Carrer de Dalt, 28 · Quartier d’El Carmen, Ciutat Vella, Valence","Carrer de Dalt, 28 · El Carmen, Ciutat Vella, Valencia"],"Lunes: cerrado":["Dilluns: tancat","Lundi : fermé","Monday: closed"],"Martes a domingo: comidas de 12:30 a 15:30 y cenas de 20:00 a 23:30":["Dimarts a diumenge: dinars de 12:30 a 15:30 i sopars de 20:00 a 23:30","Du mardi au dimanche : déjeuner de 12h30 à 15h30 et dîner de 20h00 à 23h30","Tuesday to Sunday: lunch 12:30–15:30 and dinner 20:00–23:30"],
 "[horario de apertura]":["[horari d’obertura]","[horaires d’ouverture]","[opening hours]"],
 "[teléfono o WhatsApp] · [correo]":["[telèfon o WhatsApp] · [correu]","[téléphone ou WhatsApp] · [e-mail]","[phone or WhatsApp] · [email]"],
 "Instagram y TikTok: [@usuario]":["Instagram i TikTok: [@usuari]","Instagram et TikTok : [@utilisateur]","Instagram and TikTok: [@username]"],
@@ -848,14 +848,15 @@ var URL_WEBHOOK_ROMANSE = "https://script.google.com/macros/s/AKfycbw3Nczs50r80z
       var nomVal = nomEl ? nomEl.value.trim() : "";
       var horaVal = horaEl ? horaEl.value.trim() : "";
       var mailVal = mailEl ? mailEl.value.trim() : "";
-      var esEnvio = modEl && (modEl.value.toLowerCase().indexOf("env") !== -1 || modEl.value.toLowerCase().indexOf("domicil") !== -1);
+            var modTxt = modEl ? ((modEl.value || "") + " " + (modEl.options && modEl.selectedIndex >= 0 ? modEl.options[modEl.selectedIndex].text : "")).toLowerCase() : "";
+      var esEnvio = (modEl && modEl.selectedIndex === 1) || modTxt.indexOf("env") !== -1 || modTxt.indexOf("domicil") !== -1 || modTxt.indexOf("deliver") !== -1 || modTxt.indexOf("livraison") !== -1 || modTxt.indexOf("lliura") !== -1;
       var dirVal = dirEl ? dirEl.value.trim() : "";
 
       if (!nomVal) { showErr(_errT.name); return false; }
       if (!mailVal || mailVal.indexOf("@") === -1 || mailVal.indexOf(".") === -1) { showErr(_errT.email); return false; }
       if (!esEnvio && !horaVal) { showErr(_errT.time); return false; }
       if (esEnvio && !dirVal) { showErr(_errT.addr); return false; }
-    }
+	}
     return true;
   }
 
