@@ -1635,8 +1635,6 @@ document.addEventListener("click", function(e) {
 </script>
 <script>
 (function(){
- <script>
-(function(){
   var AVISO = {
     es: "Recogida en local: comidas de 12:00 a 15:15 y cenas de 19:30 a 22:45 (lunes cerrado). Dispones de 15 minutos de cortesía desde la hora elegida; pasado ese tiempo, el pedido constará como no recogido.",
     va: "Recollida al local: dinars de 12:00 a 15:15 i sopars de 19:30 a 22:45 (dilluns tancat). Disposes de 15 minuts de cortesia des de l'hora triada; passat aquest temps, la comanda constarà com a no recollida.",
@@ -1651,7 +1649,6 @@ document.addEventListener("click", function(e) {
   }
 
   function fijarHorariosYAviso(){
-    // 1. Mantener el horario general de la web siempre en 12:00-15:30 y 19:30-23:00
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     var n;
     while ((n = walker.nextNode())) {
@@ -1670,7 +1667,6 @@ document.addEventListener("click", function(e) {
       }
     }
 
-    // 2. Mostrar el aviso con los 15 min de cortesía debajo de la casilla de hora (#hr)
     var hr = document.getElementById('hr');
     if (!hr || !hr.parentNode) return;
     var box = document.getElementById('romanse-aviso-horario');
